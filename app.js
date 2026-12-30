@@ -44,21 +44,6 @@ function buildCodepointString(cols, bold) {
   return out;
 }
 
-/** Escape every char outside printable ASCII as \uXXXX (lowercase hex, zero-padded to
- * 4 digits) - e.g. the section sign becomes \u00a7. Printable ASCII passes through literally. */
-function toEscapedAscii(str) {
-  let out = "";
-  for (const ch of str) {
-    const cp = ch.codePointAt(0);
-    if (cp >= 0x20 && cp <= 0x7e) {
-      out += ch;
-    } else {
-      out += "\\u" + cp.toString(16).padStart(4, "0");
-    }
-  }
-  return out;
-}
-
 /** Width in game-pixels this shape will advance (before the next character). */
 function shapeWidth(cols, bold) {
   return cols.length + (bold ? 2 : 1);
@@ -268,12 +253,6 @@ function wrapTokens(tokens, widthBudget, era) {
   return lines;
 }
 
-function chunk(arr, size) {
-  const out = [];
-  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-  return out;
-}
-
 /* ---------------- Canvas preview ---------------- */
 
 function drawPreview(canvas, tokens, era) {
@@ -326,8 +305,8 @@ function drawPreview(canvas, tokens, era) {
   }
 }
 
-/* ---------------- MOTD (app.js-specific; genChat/genSign/genBookNew/
- * genBookOld/genScoreboard/genTitle/genBossbar live in shared.js) ---------------- */
+/* ---------------- MOTD (app.js-specific; genChat/genSign/genScoreboard/
+ * genTitle/genBossbar live in shared.js) ---------------- */
 
 const LEGACY_COLOR_CODE = Object.fromEntries(Object.entries(COLOR_NAMES).map(([k, v]) => [v, k]));
 
@@ -340,7 +319,7 @@ function genMotd(tokens) {
     if (tok.type === "break") { out += "\n"; continue; }
     const s = tok.state;
     if (state === null || !sameFormatting(state, s)) {
-      out += "\u00a7r";
+      if (state !== null) out += "\u00a7r"; // reset before a later style change, not before the first
       if (s.color) out += "\u00a7" + LEGACY_COLOR_CODE[s.color];
       if (s.bold) out += "\u00a7l";
       if (s.italic) out += "\u00a7o";
@@ -410,51 +389,14 @@ function update() {
   // chat
   $("out-chat").value = genChat(components);
 
-  // sign
+  // sign - literal newlines in the input force a line break directly (word-wrap still
+  // applies within each); only the first 4 resulting lines are used, anything past that
+  // is dropped rather than spilling onto a second sign.
   const signWidth = parseInt($("sign-width").value, 10) || 90;
   const signLineTokens = wrapTokens(tokens, signWidth, era);
   const signLineComponents = signLineTokens.map(lt => tokensToComponents(lt, era).components);
-  const signGroupsNew = chunk(signLineComponents, 4).map(g => genSign(g, "new"));
-  const signGroupsOld = chunk(signLineComponents, 4).map(g => genSign(g, "old"));
-  $("out-sign-new").value = signGroupsNew.join("\n\n");
-  $("out-sign-old").value = signGroupsOld.join("\n\n");
-
-  // book
-  const bookWidth = parseInt($("book-width").value, 10) || 114;
-  const bookLinesPerPage = parseInt($("book-lines").value, 10) || 14;
-  const bookLineTokens = wrapTokens(tokens, bookWidth, era);
-  const pageGroups = chunk(bookLineTokens, bookLinesPerPage);
-  const pageComponents = pageGroups.map(pageLines => {
-    // join a page's lines into one component run-list with "\n" between them
-    const merged = [];
-    pageLines.forEach((lt, i) => {
-      if (i > 0) merged.push({ type: "break" });
-      merged.push(...lt);
-    });
-    return tokensToComponents(merged, era).components;
-  });
-  $("out-book-new").value = genBookNew(pageComponents);
-  $("out-book-old").value = genBookOld(pageComponents);
-
-  // raw codepoint string - only expressible as a single flat string when the whole
-  // input is one uniform style (no &-codes, no default-styling checkboxes)
-  const rawNote = $("raw-disabled-note");
-  const rawContent = $("raw-content");
-  const onlyComponent = components.length === 1 ? components[0] : null;
-  const isPlainRun = !!onlyComponent && !onlyComponent.color && !onlyComponent.bold &&
-    !onlyComponent.italic && !onlyComponent.underlined && !onlyComponent.strikethrough;
-  if (isPlainRun) {
-    rawNote.classList.add("hidden");
-    rawContent.classList.remove("hidden");
-    const rawText = onlyComponent.text;
-    $("out-raw-codepoints").value = rawText;
-    $("out-raw-escaped").value = toEscapedAscii(rawText);
-  } else {
-    rawNote.classList.remove("hidden");
-    rawContent.classList.add("hidden");
-    $("out-raw-codepoints").value = "";
-    $("out-raw-escaped").value = "";
-  }
+  $("out-sign-new").value = genSign(signLineComponents, "new");
+  $("out-sign-old").value = genSign(signLineComponents, "old");
 
   // other
   $("out-scoreboard").value = genScoreboard(components);
@@ -494,7 +436,7 @@ function wireCopyButtons() {
 
 function wireInputs() {
   ["input-text", "opt-bold", "opt-italic", "opt-underline", "opt-strikethrough", "opt-era",
-   "chat-version", "sign-width", "book-width", "book-lines"]
+   "chat-version", "sign-width"]
     .forEach(id => {
       const el = $(id);
       el.addEventListener("input", update);
