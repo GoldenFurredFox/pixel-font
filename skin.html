@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Font Skin Face Tool</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Pixel Font Skin Face Tool</h1>
+  <p class="sub">Fetches a player's actual Minecraft skin and renders their 8&times;8 face as
+  real-color pixel-font text &mdash; using the exact same overlapping-glyph codepoint trick as
+  the main converter, just with one colored text component per pixel instead of a flat white
+  shape. Draws rows 4&ndash;11 of our 12-row glyph atlas (normal cap-height down to one pixel
+  below the baseline), so the face sits at the same height a normal character would.</p>
+  <nav class="page-nav"><a href="index.html">Text converter</a> &middot; <a href="skin.html" class="active">Skin face tool (1.16+)</a></nav>
+</header>
+
+<main>
+  <div class="version-warning">
+    <strong>1.16+ only, no exceptions.</strong> Per-pixel accurate skin colors need Minecraft's
+    hex color text component (<code>"color":"#RRGGBB"</code>), added in 1.16 (20w17a). Before
+    that, text components only support the 16 named colors &mdash; there's no fallback mode
+    here, a skin face just can't be rendered in real color on an older client. The underlying
+    codepoints (<code>U+F0A0</code>&ndash;<code>U+F0B0</code>) are identical to the main
+    converter's and work unchanged with either the <code>modern</code> or <code>legacy</code>
+    Pixel Font pack, whichever matches your Minecraft version &mdash; this page doesn't need to
+    know which one you have installed.
+  </div>
+
+  <section class="panel" id="fetch-panel">
+    <h2>1. Fetch a skin</h2>
+    <div class="options-row">
+      <input type="text" id="input-username" placeholder="Username or UUID" value="jeb_" style="flex:1;min-width:180px;">
+      <button class="copy-btn" id="btn-fetch">Fetch skin</button>
+    </div>
+    <p class="hint">Skins are fetched from <a href="https://crafthead.net" target="_blank" rel="noopener">crafthead.net</a>,
+    a long-running, open-source, CORS-enabled Minecraft avatar service (not Mojang's own API,
+    which doesn't set the CORS headers a browser needs to read pixel data back out of an image
+    it fetched cross-origin). crafthead resolves the username to a UUID and the real skin
+    texture server-side and just hands back the raw skin PNG; nothing is fetched from or
+    bundled from Mojang directly by this page.</p>
+    <div id="fetch-status" class="skin-note"></div>
+  </section>
+
+  <section class="panel" id="preview-panel" style="display:none;">
+    <h2>2. Preview</h2>
+    <div class="skin-grid">
+      <div class="skin-panel">
+        <h3>Without hat layer</h3>
+        <canvas id="canvas-hatless"></canvas>
+        <p class="skin-note">Just the base face &mdash; the 8&times;8 box at the left half of
+        the skin texture (x=8&ndash;15, y=8&ndash;15).</p>
+      </div>
+      <div class="skin-panel">
+        <h3>With hat layer</h3>
+        <canvas id="canvas-hat"></canvas>
+        <p class="skin-note" id="hat-note">The second-layer "hat" box (x=40&ndash;47, y=8&ndash;15)
+        alpha-composited over the base face, then flattened to one opaque color per pixel
+        (Minecraft's text color field has no alpha channel, so this has to happen before
+        conversion, not at render time).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="output-panel" style="display:none;">
+    <h2>3. Output</h2>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="skin-chat">Chat</button>
+      <button class="tab-btn" data-tab="skin-sign">Sign</button>
+      <button class="tab-btn" data-tab="skin-title">Title / Boss bar / Scoreboard</button>
+    </div>
+
+    <div class="tab-content active" id="tab-skin-chat">
+      <p class="hint">One command per variant &mdash; sends the face as a chat message to yourself.</p>
+      <label class="small-label">Without hat</label>
+      <textarea class="output-box" id="out-chat-hatless" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-chat-hatless">Copy command</button>
+      <label class="small-label" style="display:block;margin-top:0.8rem;">With hat</label>
+      <textarea class="output-box" id="out-chat-hat" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-chat-hat">Copy command</button>
+    </div>
+
+    <div class="tab-content" id="tab-skin-sign">
+      <p class="hint">An 8-row-tall face doesn't fit on a 4-line sign at 1:1 scale &mdash; this
+      places all 8 rows across two signs (4 rows each), "with hat" variant, post-1.20 NBT.</p>
+      <textarea class="output-box" id="out-sign" readonly rows="6"></textarea>
+      <button class="copy-btn" data-target="out-sign">Copy commands</button>
+    </div>
+
+    <div class="tab-content" id="tab-skin-title">
+      <label class="small-label">Title ("with hat")</label>
+      <textarea class="output-box" id="out-title" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-title">Copy command</button>
+      <label class="small-label" style="display:block;margin-top:0.8rem;">Boss bar ("with hat")</label>
+      <textarea class="output-box" id="out-bossbar" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-bossbar">Copy command</button>
+      <label class="small-label" style="display:block;margin-top:0.8rem;">Scoreboard objective ("with hat")</label>
+      <textarea class="output-box" id="out-scoreboard" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-scoreboard">Copy command</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>No Minecraft/Mojang texture files are bundled in this page. Skin pixels are read from an
+  image fetched live from crafthead.net at the time you click Fetch, converted to text in your
+  browser, and discarded &mdash; nothing is uploaded or stored anywhere.</p>
+</footer>
+
+<script src="shared.js"></script>
+<script src="skin.js"></script>
+</body>
+</html>

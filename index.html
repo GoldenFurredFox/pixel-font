@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Font Text Converter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Pixel Font Text Converter</h1>
+  <p class="sub">Turns ordinary text into the overlapping-glyph codepoint sequence the
+  <strong>Pixel Font</strong> resource pack renders as crisp pixel-perfect text in plain
+  Minecraft chat, signs, books, scoreboards, titles, and boss bars &mdash; no mods, no
+  bundled Mojang assets. Works with the <code>modern</code> and <code>legacy</code> builds
+  of the pack identically.</p>
+  <nav class="page-nav"><a href="index.html" class="active">Text converter</a> &middot; <a href="skin.html">Skin face tool (1.16+)</a></nav>
+</header>
+
+<main>
+  <section class="panel" id="input-panel">
+    <h2>1. Type your text</h2>
+    <textarea id="input-text" rows="4" placeholder="Type or paste text here&hellip;">Hello, &c&lworld&r!</textarea>
+    <p class="hint">Color and formatting can be set per letter, the same way Minecraft's own
+    <code>&amp;</code>-codes work: <code>&amp;c</code>&ndash;<code>&amp;f</code> / <code>&amp;0</code>&ndash;<code>&amp;9</code>
+    for color, <code>&amp;l</code> bold, <code>&amp;o</code> italic, <code>&amp;n</code> underline,
+    <code>&amp;m</code> strikethrough, <code>&amp;r</code> reset. A color code also resets any active
+    styles, exactly like vanilla. Obfuscated (<code>&amp;k</code>) isn't supported &mdash; it's
+    silently ignored, since random glyph-swapping would break the pack's spacing.</p>
+
+    <div class="options-row">
+      <span class="small-label" style="width:100%;margin-bottom:-0.4rem;">Default styling (applies until the first &-code changes it)</span>
+      <label class="toggle"><input type="checkbox" id="opt-bold"> Bold</label>
+      <label class="toggle"><input type="checkbox" id="opt-italic"> Italic</label>
+      <label class="toggle"><input type="checkbox" id="opt-underline"> Underline</label>
+      <label class="toggle"><input type="checkbox" id="opt-strikethrough"> Strikethrough</label>
+    </div>
+
+    <div class="options-row">
+      <label class="era-label" title="Only affects the 114 characters confirmed to have changed shape between 1.13 and the current version. Everything else is identical either way.">
+        Letterform era:
+        <select id="opt-era">
+          <option value="new" selected>Current (post-Jappa)</option>
+          <option value="old">Pre-Jappa (1.13)</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="warning-box" class="warning hidden"></div>
+  </section>
+
+  <section class="panel" id="preview-panel">
+    <h2>2. Preview</h2>
+    <p class="hint">Simulated directly from the glyph shape data &mdash; not a real Minecraft
+    render, but pixel-accurate to what the pack produces. When your text contains a changed
+    character, both eras are shown stacked so you can compare before picking one above.</p>
+    <div id="preview-current">
+      <div class="preview-label">Selected era</div>
+      <canvas id="canvas-main"></canvas>
+    </div>
+    <div id="preview-compare" class="hidden">
+      <div class="preview-label" id="preview-compare-label">Other era, for comparison</div>
+      <canvas id="canvas-compare"></canvas>
+    </div>
+  </section>
+
+  <section class="panel" id="output-panel">
+    <h2>3. Get your command</h2>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="chat">Chat</button>
+      <button class="tab-btn" data-tab="sign">Sign</button>
+      <button class="tab-btn" data-tab="book">Book</button>
+      <button class="tab-btn" data-tab="other">Scoreboard / Title / Boss Bar / MOTD</button>
+    </div>
+
+    <div class="tab-content active" id="tab-chat">
+      <p class="hint">Sends the text as a chat message to yourself. Swap <code>@s</code> for
+      <code>@a</code> to broadcast to everyone.</p>
+      <label class="small-label">Minecraft version</label>
+      <select id="chat-version">
+        <option value="modern" selected>1.19.4+ (space provider pack)</option>
+        <option value="legacy">1.13&ndash;1.19.3 (legacy pack)</option>
+      </select>
+      <textarea class="output-box" id="out-chat" readonly rows="4"></textarea>
+      <button class="copy-btn" data-target="out-chat">Copy command</button>
+    </div>
+
+    <div class="tab-content" id="tab-sign">
+      <p class="hint">Signs are narrow &mdash; text gets wrapped to fit 4 lines at a
+      configurable pixel-width budget. Two command variants are provided since sign NBT
+      changed shape in 1.20.</p>
+      <label class="small-label">Line width budget (game pixels)</label>
+      <input type="number" id="sign-width" value="90" min="20" max="400">
+      <div class="variant">
+        <div class="variant-label">1.20+ (front_text/back_text)</div>
+        <textarea class="output-box" id="out-sign-new" readonly rows="6"></textarea>
+        <button class="copy-btn" data-target="out-sign-new">Copy command</button>
+      </div>
+      <div class="variant">
+        <div class="variant-label">Pre-1.20 (Text1&ndash;Text4)</div>
+        <textarea class="output-box" id="out-sign-old" readonly rows="6"></textarea>
+        <button class="copy-btn" data-target="out-sign-old">Copy command</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-book">
+      <p class="hint">Written books get far more room per page. Text is wrapped into pages
+      at the width/line budget below. Two command variants, since book NBT changed in
+      1.20.5.</p>
+      <div class="options-row">
+        <label class="small-label">Page width (game pixels)<input type="number" id="book-width" value="114" min="20" max="600"></label>
+        <label class="small-label">Lines per page<input type="number" id="book-lines" value="14" min="1" max="40"></label>
+      </div>
+      <div class="variant">
+        <div class="variant-label">1.20.5+ (written_book_content component)</div>
+        <textarea class="output-box" id="out-book-new" readonly rows="8"></textarea>
+        <button class="copy-btn" data-target="out-book-new">Copy command</button>
+      </div>
+      <div class="variant">
+        <div class="variant-label">Pre-1.20.5 (pages NBT tag)</div>
+        <textarea class="output-box" id="out-book-old" readonly rows="8"></textarea>
+        <button class="copy-btn" data-target="out-book-old">Copy command</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-other">
+      <div class="variant">
+        <div class="variant-label">Scoreboard objective display name</div>
+        <p class="hint">Length limits are version- and server-dependent (historically ~32&ndash;64
+        chars for the display name). If your text is long, it may get truncated server-side &mdash;
+        this tool doesn't enforce a limit for you.</p>
+        <textarea class="output-box" id="out-scoreboard" readonly rows="2"></textarea>
+        <button class="copy-btn" data-target="out-scoreboard">Copy command</button>
+      </div>
+      <div class="variant">
+        <div class="variant-label">Title / subtitle</div>
+        <textarea class="output-box" id="out-title" readonly rows="3"></textarea>
+        <button class="copy-btn" data-target="out-title">Copy command</button>
+      </div>
+      <div class="variant">
+        <div class="variant-label">Boss bar</div>
+        <textarea class="output-box" id="out-bossbar" readonly rows="3"></textarea>
+        <button class="copy-btn" data-target="out-bossbar">Copy command</button>
+      </div>
+      <div class="variant">
+        <div class="variant-label">Server MOTD (server.properties)</div>
+        <p class="hint"><strong>Unverified:</strong> the MOTD is a plain string, not a JSON text
+        component, and we haven't confirmed in-game that the server list ping actually renders
+        it through the overridden default font on every client/version. Test before relying on
+        this one.</p>
+        <textarea class="output-box" id="out-motd" readonly rows="3"></textarea>
+        <button class="copy-btn" data-target="out-motd">Copy raw text</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Part of the Pixel Font project. No Minecraft/Mojang assets are bundled anywhere in this
+  page &mdash; every character shape here was derived (row/column lit-pixel positions only,
+  no image data) from the real client font files, offline, for calibration.</p>
+</footer>
+
+<script src="shared.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

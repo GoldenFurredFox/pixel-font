@@ -1,0 +1,132 @@
+# Pixel Font Text Converter
+
+A static, client-side site with two pages:
+
+- **index.html** &mdash; converts plain text into the overlapping
+  negative-advance codepoint sequence the **Pixel Font** resource pack
+  (`PixelFont-modern` / `PixelFont-legacy`) renders as pixel-perfect text in
+  plain Minecraft chat, signs, books, scoreboards, titles, and boss bars
+  &mdash; no mods, no server plugins.
+- **skin.html** &mdash; fetches a real player's Minecraft skin and renders
+  their 8&times;8 face as full-color pixel-font text, using the same
+  codepoints with one colored text component per pixel. Needs 1.16+
+  (hex text color). See its own section below.
+
+No Minecraft/Mojang texture files are bundled or served anywhere in this
+page. `data/shapes.json` contains only *derived* lit-pixel row/column
+positions (small integers) for each character, worked out offline by
+comparing the real client font files pixel-by-pixel &mdash; not image data,
+and not redistributable Mojang assets.
+
+This is a plain static site: `index.html`, `skin.html`, `style.css`,
+`shared.js`, `app.js`, `skin.js`, and `data/shapes.json`. No build step, no
+dependencies, nothing to compile. Both pages fetch `data/shapes.json` with a
+relative path, so it works served from a repo root or any subpath.
+
+## What it does (and doesn't) do
+
+- Converts arbitrary typed text, character by character, into the custom
+  PUA codepoint sequence (`U+F0A0`&ndash;`U+F0B0`) the resource pack defines.
+- Supports ~2400 characters: the full printable ASCII set, Latin-1 and
+  Latin Extended-A, Greek, a slice of Cyrillic, and assorted symbols
+  &mdash; everything covered by vanilla's `ascii.png` / `accented.png` /
+  `nonlatin_european.png` providers in either the 1.13 or current font.
+  Anything outside that (CJK, emoji, the rest of the Unicode BMP that
+  only vanilla's `legacy_unicode`/`unifont` fallback covers) is out of
+  scope for now and passes through as literal text with a warning.
+- For the 114 characters confirmed to have a genuinely different drawn
+  shape between 1.13 and the current version, you can pick which era's
+  letterform to use (affects only those 114; everything else is
+  identical either way). The preview renders both when your text
+  contains one, so you can compare before choosing.
+- Generates ready-to-paste commands for chat, signs (two NBT variants,
+  pre-/post-1.20), written books (two NBT variants, pre-/post-1.20.5),
+  scoreboard objectives, titles, boss bars, and a raw string for a
+  server's MOTD.
+- Supports per-letter color and formatting via the same inline `&`-code
+  model Minecraft's own legacy color codes use: `&0`&ndash;`&9`/`&a`&ndash;`&f`
+  for the 16 standard colors, `&l` bold, `&o` italic, `&n` underline, `&m`
+  strikethrough, `&r` reset (a color code also resets active styles, same
+  as vanilla). This needed no changes to the resource pack at all &mdash;
+  bitmap-provider glyphs are tinted by the component's color exactly like
+  ordinary text, and italic/underline/strikethrough are pure rendering
+  flags with no effect on glyph advance. Obfuscated (`&k`) is deliberately
+  **not** supported: real obfuscation randomly swaps the displayed glyph
+  every tick, which would scramble the pack's carefully-tuned negative
+  advances. Any `&k` in the input is silently dropped with a warning
+  rather than passed through.
+- The canvas preview is a direct simulation from the shape data (draws
+  the intended pixel grid straight away) &mdash; it is NOT a replica of
+  Minecraft's actual font renderer, so treat it as "this is the picture
+  the pack is built to reproduce," not a pixel-exact screenshot
+  emulator.
+
+## Skin face tool (skin.html) &mdash; 1.16+ only
+
+Fetches a player's actual skin by username or UUID and renders their 8&times;8
+head as real-color pixel-font text: one colored text component per visible
+pixel, drawn on rows 4&ndash;11 of the same 12-row glyph atlas (normal cap
+height down to one pixel below the baseline, so it sits at normal-text
+height). Generates both a "without hat" version (just the base face) and a
+"with hat" version (the second-layer overlay alpha-composited over the base
+and flattened to one opaque color per pixel first, since Minecraft's text
+`color` field has no alpha channel).
+
+**Why 1.16+ only, no exceptions:** accurate per-pixel skin colors need
+Minecraft's hex text color (`"color":"#RRGGBB"`), added in 1.16 (20w17a).
+Before that, text components only support the 16 named colors, so there's
+no way to render arbitrary RGB values as text at all &mdash; not a
+degraded fallback, just out of scope. The codepoints themselves
+(`U+F0A0`&ndash;`U+F0B0`) are unchanged from the main converter and work
+with either pack, since the mechanism difference between `modern` and
+`legacy` is purely internal to each pack's `default.json` (bitmap-trick vs.
+space provider) and never shows up in the generated codepoint string.
+
+**Data source:** skins are fetched from
+[crafthead.net](https://crafthead.net), a long-running, open-source
+([nodecraft/crafthead](https://github.com/nodecraft/crafthead)),
+CORS-enabled Minecraft avatar service that resolves a username to a UUID
+and the real skin texture server-side and hands back the raw skin PNG.
+This is *not* calling Mojang's API directly: `api.mojang.com` and
+`sessionserver.mojang.com` are documented to not set
+`Access-Control-Allow-Origin`, so a static page can't call them from the
+browser and then read pixel data back out of the result (the canvas comes
+back "tainted" without that header, and `getImageData` throws). Verified
+by reading crafthead's own source
+(`src/worker/index.ts`, `decorateHeaders()`): it unconditionally sets
+`Access-Control-Allow-Origin: *` on every response, image endpoints
+included, which is exactly what's needed here. No Minecraft/Mojang texture
+file is bundled anywhere in this page &mdash; the skin PNG is fetched live,
+in the visitor's own browser, each time they click Fetch, and nothing is
+uploaded or cached by this site.
+
+**Face/hat coordinates:** standard 64&times;64 skin layout, confirmed
+against an independent skin-format reference &mdash; base head front face
+at `(8,8)`&ndash;`(16,16)`, hat overlay front face at `(40,8)`&ndash;`(48,16)`,
+both 8&times;8. Legacy 64&times;32 skins (no second layer at all) are
+detected by image height and the "with hat" version just falls back to
+being identical to the hatless one, with a note shown in the UI.
+
+## Known caveats
+
+- Sign/book line-wrapping uses an estimated pixel-width budget computed
+  from our own glyph-advance math, which is exact for anything our shape
+  database covers, but an approximation for other glyphs
+  (spaces/unsupported characters have an assumed width). If a wrapped
+  line looks subtly off in-game, adjust the width field and reconvert.
+- The MOTD output is unverified in-game: it's a plain string (no JSON
+  text component support in `server.properties`), and we haven't
+  confirmed the server-list-ping path renders it through an overridden
+  default font on every client/version. Test before relying on it.
+- Scoreboard objective display name length limits are server/version
+  dependent and not enforced here.
+- Written books cap each page at 256 characters (climbing to roughly
+  1024 in newer versions depending on the string-length check used, but
+  256 is the safe floor to assume). Our codepoint strings are much longer
+  per visible character than plain text (every visible pixel costs several
+  PUA codepoints), so a page that looks like a short, reasonable amount of
+  pixel-art text can still blow past that limit even though the book-width
+  wrapping here is based on visual pixel width, not character count. If a
+  page silently gets cut off or the book refuses to open in-game, shorten
+  the text per page (fewer lines, or lower the "book width" field) rather
+  than assuming the wrapping math is wrong.

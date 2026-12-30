@@ -1,0 +1,54 @@
+/* Shared constants and Minecraft command generators used by both the main
+ * text converter (app.js) and the skin-face tool (skin.js). Load this
+ * script before either of those.
+ */
+
+const ROWS = [];
+for (let i = 0; i < 12; i++) ROWS.push(String.fromCodePoint(0xF0A0 + i));
+const NB_INTER = "\uF0AC"; // -1
+const NB_INTRA = "\uF0AD"; // -2
+const B_INTER  = "\uF0AE"; // -3
+const B_INTRA  = "\uF0AF"; // -4
+const COL_SKIP = "\uF0B0"; // +1, for blank interior columns
+
+/* ---------------- Output generators ---------------- */
+/* Each takes a components array (an array of {text, color?, bold?, ...}
+ * Minecraft text-component objects) and wraps it in the right command. */
+
+function genChat(components) {
+  return "/tellraw @s " + JSON.stringify(components);
+}
+
+function genSign(lineComponents, variant) {
+  const padded = lineComponents.slice(0, 4);
+  while (padded.length < 4) padded.push([{ text: "" }]);
+  if (variant === "new") {
+    const messages = padded.map(c => JSON.stringify(c));
+    return `/give @s oak_sign[minecraft:lore=[],minecraft:block_entity_data={front_text:{messages:[${messages.join(",")}]}}] 1`;
+  } else {
+    const tagParts = padded.map((c, i) => `Text${i + 1}:'${JSON.stringify(JSON.stringify(c))}'`);
+    return `/give @s oak_sign{BlockEntityTag:{${tagParts.join(",")}}} 1`;
+  }
+}
+
+function genBookNew(pageComponents) {
+  const pagesJson = pageComponents.map(c => JSON.stringify(c));
+  return `/give @s written_book[minecraft:written_book_content={title:"Pixel Font",author:"you",pages:[${pagesJson.join(",")}]}] 1`;
+}
+
+function genBookOld(pageComponents) {
+  const pagesJson = pageComponents.map(c => `'${JSON.stringify(JSON.stringify(c))}'`);
+  return `/give @s written_book{title:"Pixel Font",author:"you",pages:[${pagesJson.join(",")}]} 1`;
+}
+
+function genScoreboard(components) {
+  return `/scoreboard objectives add pixelfont dummy ${JSON.stringify(components)}`;
+}
+
+function genTitle(components) {
+  return `/title @s title ${JSON.stringify(components)}`;
+}
+
+function genBossbar(components) {
+  return `/bossbar add pixelfont ${JSON.stringify(components)}`;
+}
