@@ -31,16 +31,6 @@ function genSign(lineComponents, variant) {
   }
 }
 
-function genBookNew(pageComponents) {
-  const pagesJson = pageComponents.map(c => JSON.stringify(c));
-  return `/give @s written_book[minecraft:written_book_content={title:"Pixel Font",author:"you",pages:[${pagesJson.join(",")}]}] 1`;
-}
-
-function genBookOld(pageComponents) {
-  const pagesJson = pageComponents.map(c => `'${JSON.stringify(JSON.stringify(c))}'`);
-  return `/give @s written_book{title:"Pixel Font",author:"you",pages:[${pagesJson.join(",")}]} 1`;
-}
-
 function genScoreboard(components) {
   return `/scoreboard objectives add pixelfont dummy ${JSON.stringify(components)}`;
 }
