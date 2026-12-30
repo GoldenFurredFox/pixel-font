@@ -5,7 +5,7 @@ A static, client-side site with two pages:
 - **index.html** &mdash; converts plain text into the overlapping
   negative-advance codepoint sequence the **Pixel Font** resource pack
   (`PixelFont-modern` / `PixelFont-legacy`) renders as pixel-perfect text in
-  plain Minecraft chat, signs, books, scoreboards, titles, and boss bars
+  plain Minecraft chat, signs, scoreboards, titles, and boss bars
   &mdash; no mods, no server plugins.
 - **skin.html** &mdash; fetches a real player's Minecraft skin and renders
   their 8&times;8 face as full-color pixel-font text, using the same
@@ -40,9 +40,8 @@ relative path, so it works served from a repo root or any subpath.
   identical either way). The preview renders both when your text
   contains one, so you can compare before choosing.
 - Generates ready-to-paste commands for chat, signs (two NBT variants,
-  pre-/post-1.20), written books (two NBT variants, pre-/post-1.20.5),
-  scoreboard objectives, titles, boss bars, and a raw string for a
-  server's MOTD.
+  pre-/post-1.20), scoreboard objectives, titles, boss bars, and a raw
+  string for a server's MOTD.
 - Supports per-letter color and formatting via the same inline `&`-code
   model Minecraft's own legacy color codes use: `&0`&ndash;`&9`/`&a`&ndash;`&f`
   for the 16 standard colors, `&l` bold, `&o` italic, `&n` underline, `&m`
@@ -109,7 +108,7 @@ being identical to the hatless one, with a note shown in the UI.
 
 ## Known caveats
 
-- Sign/book line-wrapping uses an estimated pixel-width budget computed
+- Sign line-wrapping uses an estimated pixel-width budget computed
   from our own glyph-advance math, which is exact for anything our shape
   database covers, but an approximation for other glyphs
   (spaces/unsupported characters have an assumed width). If a wrapped
@@ -125,13 +124,3 @@ being identical to the hatless one, with a note shown in the UI.
   whether they have the pack yet.
 - Scoreboard objective display name length limits are server/version
   dependent and not enforced here.
-- Written books cap each page at 256 characters (climbing to roughly
-  1024 in newer versions depending on the string-length check used, but
-  256 is the safe floor to assume). Our codepoint strings are much longer
-  per visible character than plain text (every visible pixel costs several
-  PUA codepoints), so a page that looks like a short, reasonable amount of
-  pixel-art text can still blow past that limit even though the book-width
-  wrapping here is based on visual pixel width, not character count. If a
-  page silently gets cut off or the book refuses to open in-game, shorten
-  the text per page (fewer lines, or lower the "book width" field) rather
-  than assuming the wrapping math is wrong.
