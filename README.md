@@ -114,10 +114,15 @@ being identical to the hatless one, with a note shown in the UI.
   database covers, but an approximation for other glyphs
   (spaces/unsupported characters have an assumed width). If a wrapped
   line looks subtly off in-game, adjust the width field and reconvert.
-- The MOTD output is unverified in-game: it's a plain string (no JSON
-  text component support in `server.properties`), and we haven't
-  confirmed the server-list-ping path renders it through an overridden
-  default font on every client/version. Test before relying on it.
+- The MOTD output is confirmed working in-game: it's a plain string (no
+  JSON text component support in `server.properties`), and the
+  server-list-ping path transmits it intact and renders it through the
+  overridden default font on a client with the pack installed. On a
+  client without the pack, those same codepoints just show as
+  blank/placeholder glyphs in the server list instead &mdash; harmless,
+  but worth knowing if you're mixing in plain readable text (via a
+  literal line break) that you want legible to everyone regardless of
+  whether they have the pack yet.
 - Scoreboard objective display name length limits are server/version
   dependent and not enforced here.
 - Written books cap each page at 256 characters (climbing to roughly
