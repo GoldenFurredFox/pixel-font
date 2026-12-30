@@ -247,6 +247,26 @@ footer {
   color: var(--text-dim);
   margin-top: 0.4rem;
 }
+.tool-btn {
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.tool-btn.active {
+  background: var(--accent-dark);
+  color: #fff;
+  border-color: var(--accent-dark);
+}
+
+.draw-canvas {
+  cursor: crosshair;
+  margin-top: 0.5rem;
+}
+
 .version-warning {
   background: var(--warn-bg);
   border: 1px solid var(--warn-border);
