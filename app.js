@@ -6,9 +6,10 @@
  * "shapes.json" only contains derived lit-pixel row/column positions, not
  * image data.
  *
- * ROW/retreat constants and the genChat/genSign/.../genMotd-adjacent output
- * generators live in shared.js (loaded before this file) since skin.js
- * reuses them unchanged.
+ * ROW/retreat constants, the genChat/genSign/.../genBossbar output
+ * generators, and the maskToRows/buildCodepointString column-shape helpers
+ * all live in shared.js (loaded before this file) since skin.js and
+ * draw.js reuse them unchanged.
  */
 
 let SHAPES = null; // loaded from data/shapes.json
@@ -16,32 +17,6 @@ let SHAPES = null; // loaded from data/shapes.json
 async function loadShapes() {
   const res = await fetch("data/shapes.json");
   SHAPES = await res.json();
-}
-
-function maskToRows(mask) {
-  const out = [];
-  for (let y = 0; y < 12; y++) if ((mask >> y) & 1) out.push(y);
-  return out;
-}
-
-/** cols: array of int bitmasks (already trimmed of trailing blank columns). */
-function buildCodepointString(cols, bold) {
-  const maxx = cols.length - 1;
-  if (maxx < 0) return "";
-  const intra = bold ? B_INTRA : NB_INTRA;
-  const inter = bold ? B_INTER : NB_INTER;
-  let out = "";
-  for (let x = 0; x <= maxx; x++) {
-    const lit = maskToRows(cols[x]);
-    if (lit.length > 0) {
-      out += lit.map(y => ROWS[y]).join(intra);
-      if (x < maxx) out += inter;
-      else if (bold) out += NB_INTER;
-    } else if (x < maxx) {
-      out += COL_SKIP;
-    }
-  }
-  return out;
 }
 
 /** Width in game-pixels this shape will advance (before the next character). */
