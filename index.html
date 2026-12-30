@@ -144,10 +144,13 @@
       </div>
       <div class="variant">
         <div class="variant-label">Server MOTD (server.properties)</div>
-        <p class="hint"><strong>Unverified:</strong> the MOTD is a plain string, not a JSON text
-        component, and we haven't confirmed in-game that the server list ping actually renders
-        it through the overridden default font on every client/version. Test before relying on
-        this one.</p>
+        <p class="hint"><strong>Confirmed working in-game</strong> (server list ping, with the
+        Pixel Font pack active on the connecting client): the plain-string MOTD transmits the
+        codepoints intact and renders through the overridden default font, same as chat/signs/
+        books. Without the pack installed, the same codepoints just show as blank/placeholder
+        glyphs in the server list &mdash; harmless, but worth knowing if you want ordinary text
+        mixed in (via a literal line break) to stay legible to players who haven't installed it
+        yet.</p>
         <textarea class="output-box" id="out-motd" readonly rows="3"></textarea>
         <button class="copy-btn" data-target="out-motd">Copy raw text</button>
       </div>
