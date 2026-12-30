@@ -11,7 +11,7 @@ A static, client-side site with three pages:
   their 8&times;8 face as full-color pixel-font text, using the same
   codepoints with one colored text component per pixel. Needs 1.16+
   (hex text color). See its own section below.
-- **draw.html** &mdash; a one-bit 8&times;8 pencil-and-eraser drawing grid,
+- **draw.html** &mdash; a one-bit 12&times;12 pencil-and-eraser drawing grid,
   converted with the same column-bitmask codepoint builder the main
   converter uses per character, just fed a hand-drawn shape instead of a
   `shapes.json` lookup. No color, no fetch, nothing server-side.
@@ -113,19 +113,19 @@ being identical to the hatless one, with a note shown in the UI.
 
 ## Drawing tool (draw.html)
 
-A one-bit, 8&times;8 pencil/eraser grid. Click and drag to paint (pencil turns a
-pixel on, eraser turns it off; a Clear button resets the whole grid). The
-grid is converted with the exact same `buildCodepointString` column-bitmask
-builder the main converter uses for every typed character &mdash; it just
-gets a hand-drawn shape instead of a `shapes.json` lookup, so there's no
-color, no formatting, and no fetch involved at all.
+A one-bit, 12&times;12 pencil/eraser grid. Click and drag to paint (pencil
+turns a pixel on, eraser turns it off; a Clear button resets the whole
+grid). The grid is converted with the exact same `buildCodepointString`
+column-bitmask builder the main converter uses for every typed character
+&mdash; it just gets a hand-drawn shape instead of a `shapes.json` lookup,
+so there's no color, no formatting, and no fetch involved at all.
 
-**Row placement:** the shape sits on rows 3&ndash;10 of the 12-row glyph
-atlas &mdash; 3 blank rows above it, 1 blank row below &mdash; the same
-general vertical slot the skin-face tool's player heads occupy (that tool
-uses rows 4&ndash;11; this one is offset by one row to match what was asked
-for here specifically). The preview panel renders the full 12-row space so
-you can see the placement directly, not just the 8&times;8 editing grid.
+**Row placement:** all 12 rows of the glyph atlas are drawable, with no
+reserved margin &mdash; local row `y` maps straight to `ROWS[y]`, top to
+bottom. (The skin-face tool reserves rows 4&ndash;11 specifically, since a
+player head needs to sit at normal cap-height; this tool has no such
+constraint, so it uses the whole space.) The preview panel renders exactly
+what the editing grid holds, pixel for pixel.
 
 **Blank columns:** a fully blank column that has a lit column somewhere to
 its right still gets drawn as a skip (so later columns keep their correct
@@ -138,7 +138,7 @@ tool uses.
 (no per-pixel color to track), it reuses chat/sign/scoreboard/title/boss
 bar/MOTD generation exactly like typing one very wide "character" into the
 main converter would &mdash; the sign output only ever needs the sign's
-first line, since the row-stacking trick already encodes all 8 rows
+first line, since the row-stacking trick already encodes all 12 rows
 vertically within that one line (the skin tool splits its sign output
 across physical lines instead, which is a design specific to needing a
 different color per row of pixels, not a requirement of the sign format
