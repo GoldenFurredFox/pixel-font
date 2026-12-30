@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Font Drawing Tool</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Pixel Font Drawing Tool</h1>
+  <p class="sub">Draw a one-bit, 8&times;8 monochrome shape pixel by pixel and get it back as
+  Pixel Font codepoints &mdash; the same overlapping negative-advance glyph trick as the main
+  converter, just drawn by hand instead of generated from typed characters. The shape sits
+  3 rows down from the top and 1 row up from the bottom of our 12-row glyph space (rows
+  3&ndash;10), the same general vertical slot the skin-face tool's player heads occupy.</p>
+  <nav class="page-nav"><a href="index.html">Text converter</a> &middot; <a href="skin.html">Skin face tool (1.16+)</a> &middot; <a href="draw.html" class="active">Drawing tool</a> &middot; <a href="https://modrinth.com/resourcepack/pixel-font">Modrinth resource pack (not currently up)</a> &middot; <a href="https://www.curseforge.com/minecraft/texture-packs/pixel-font">CurseForge texture pack (not up yet)</a></nav>
+</header>
+
+<main>
+  <section class="panel" id="draw-panel">
+    <h2>1. Draw</h2>
+    <p class="hint">Click and drag to paint. Pencil turns pixels on, eraser turns them off.
+    A fully blank column still gets skipped rather than drawn &mdash; it isn't trimmed unless
+    it's trailing (after the last column with anything in it), same as every other blank
+    column in this project's codepoint scheme.</p>
+    <div class="options-row">
+      <button class="tool-btn active" id="tool-pencil" data-tool="pencil">Pencil</button>
+      <button class="tool-btn" id="tool-eraser" data-tool="eraser">Eraser</button>
+      <button class="copy-btn" id="btn-clear" style="margin-left:auto;">Clear</button>
+    </div>
+    <canvas id="canvas-edit" class="draw-canvas"></canvas>
+  </section>
+
+  <section class="panel" id="preview-panel">
+    <h2>2. Preview</h2>
+    <p class="hint">Simulated directly from the same shape data the output below uses &mdash;
+    not a real Minecraft render, but pixel-accurate to what the pack produces, including the
+    blank rows above and below that place the shape at normal cap-height.</p>
+    <canvas id="canvas-preview"></canvas>
+  </section>
+
+  <section class="panel" id="output-panel">
+    <h2>3. Get your command</h2>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="draw-chat">Chat</button>
+      <button class="tab-btn" data-tab="draw-sign">Sign</button>
+      <button class="tab-btn" data-tab="draw-other">Scoreboard / Title / Boss Bar / MOTD</button>
+    </div>
+
+    <div class="tab-content active" id="tab-draw-chat">
+      <p class="hint">Sends the shape as a chat message to yourself. Swap <code>@s</code> for
+      <code>@a</code> to broadcast to everyone.</p>
+      <textarea class="output-box" id="out-chat" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-chat">Copy command</button>
+    </div>
+
+    <div class="tab-content" id="tab-draw-sign">
+      <p class="hint">The whole shape is one self-contained line (the same row-stacking trick
+      ordinary characters use), so it only ever needs the sign's first line &mdash; lines 2&ndash;4
+      stay blank. Two command variants, since sign NBT changed shape in 1.20.</p>
+      <div class="variant">
+        <div class="variant-label">1.20+ (front_text/back_text)</div>
+        <textarea class="output-box" id="out-sign-new" readonly rows="6"></textarea>
+        <button class="copy-btn" data-target="out-sign-new">Copy command</button>
+      </div>
+      <div class="variant">
+        <div class="variant-label">Pre-1.20 (Text1&ndash;Text4)</div>
+        <textarea class="output-box" id="out-sign-old" readonly rows="6"></textarea>
+        <button class="copy-btn" data-target="out-sign-old">Copy command</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-draw-other">
+      <div class="variant">
+        <div class="variant-label">Scoreboard objective display name</div>
+        <textarea class="output-box" id="out-scoreboard" readonly rows="2"></textarea>
+        <button class="copy-btn" data-target="out-scoreboard">Copy command</button>
+      </div>
+      <div class="variant">
+        <div class="variant-label">Title / subtitle</div>
+        <textarea class="output-box" id="out-title" readonly rows="3"></textarea>
+        <button class="copy-btn" data-target="out-title">Copy command</button>
+      </div>
+      <div class="variant">
+        <div class="variant-label">Boss bar</div>
+        <textarea class="output-box" id="out-bossbar" readonly rows="3"></textarea>
+        <button class="copy-btn" data-target="out-bossbar">Copy command</button>
+      </div>
+      <div class="variant">
+        <div class="variant-label">Server MOTD (server.properties)</div>
+        <textarea class="output-box" id="out-motd" readonly rows="3"></textarea>
+        <button class="copy-btn" data-target="out-motd">Copy raw text</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Part of the Pixel Font project. No Minecraft/Mojang assets are bundled anywhere in this
+  page &mdash; it only ever reads back the pixels you draw yourself.</p>
+</footer>
+
+<script src="shared.js"></script>
+<script src="draw.js"></script>
+</body>
+</html>
