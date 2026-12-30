@@ -1,22 +1,20 @@
 /* Pixel Font Drawing Tool
- * A one-bit 8x8 hand-drawn shape, converted with the same column-bitmask
+ * A one-bit hand-drawn shape, converted with the same column-bitmask
  * codepoint builder (shared.js's buildCodepointString) the main converter
  * uses for every typed character - the only difference is the shape comes
  * from a pencil/eraser grid instead of a shapes.json lookup.
  *
- * Row placement: the 12-row glyph space is indices 0-11. This tool uses
- * rows 3-10 (3 blank rows above, 1 blank row below) - the "normal head"
- * slot the skin-face tool's player heads occupy, per the project's own
- * convention, just centered slightly differently than the skin tool's
- * rows 4-11 to match what was asked for here specifically.
+ * Full 12x12 canvas: 12 columns wide, and all 12 rows of the glyph space
+ * (indices 0-11) are drawable - no reserved margin rows, unlike the
+ * skin-face tool's fixed rows 4-11. Local row y maps straight to ROWS[y].
  */
 
-const GRID_SIZE = 8;
-const ROW_OFFSET = 3; // local row 0 -> global ROWS[3], local row 7 -> global ROWS[10]
-const EDIT_ZOOM = 32;
+const GRID_COLS = 12;
+const GRID_ROWS = 12;
+const EDIT_ZOOM = 28;
 const PREVIEW_ZOOM = 6;
 
-let grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+let grid = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(false));
 let currentTool = "pencil";
 let isPainting = false;
 
@@ -29,8 +27,8 @@ function $(id) { return document.getElementById(id); }
  * columns are dropped entirely rather than being drawn as a skip. */
 function toCols() {
   let maxVisibleX = -1;
-  for (let x = GRID_SIZE - 1; x >= 0; x--) {
-    for (let y = 0; y < GRID_SIZE; y++) {
+  for (let x = GRID_COLS - 1; x >= 0; x--) {
+    for (let y = 0; y < GRID_ROWS; y++) {
       if (grid[y][x]) { maxVisibleX = x; break; }
     }
     if (maxVisibleX !== -1) break;
@@ -39,8 +37,8 @@ function toCols() {
   const cols = [];
   for (let x = 0; x <= maxVisibleX; x++) {
     let mask = 0;
-    for (let y = 0; y < GRID_SIZE; y++) {
-      if (grid[y][x]) mask |= 1 << (ROW_OFFSET + y);
+    for (let y = 0; y < GRID_ROWS; y++) {
+      if (grid[y][x]) mask |= 1 << y;
     }
     cols.push(mask);
   }
@@ -51,24 +49,26 @@ function toCols() {
 
 function drawEditor() {
   const canvas = $("canvas-edit");
-  canvas.width = GRID_SIZE * EDIT_ZOOM;
-  canvas.height = GRID_SIZE * EDIT_ZOOM;
+  canvas.width = GRID_COLS * EDIT_ZOOM;
+  canvas.height = GRID_ROWS * EDIT_ZOOM;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#fff";
-  for (let y = 0; y < GRID_SIZE; y++) {
-    for (let x = 0; x < GRID_SIZE; x++) {
+  for (let y = 0; y < GRID_ROWS; y++) {
+    for (let x = 0; x < GRID_COLS; x++) {
       if (grid[y][x]) ctx.fillRect(x * EDIT_ZOOM, y * EDIT_ZOOM, EDIT_ZOOM, EDIT_ZOOM);
     }
   }
   ctx.strokeStyle = "#3c3f48";
   ctx.lineWidth = 1;
-  for (let i = 0; i <= GRID_SIZE; i++) {
+  for (let i = 0; i <= GRID_COLS; i++) {
     ctx.beginPath();
     ctx.moveTo(i * EDIT_ZOOM + 0.5, 0);
     ctx.lineTo(i * EDIT_ZOOM + 0.5, canvas.height);
     ctx.stroke();
+  }
+  for (let i = 0; i <= GRID_ROWS; i++) {
     ctx.beginPath();
     ctx.moveTo(0, i * EDIT_ZOOM + 0.5);
     ctx.lineTo(canvas.width, i * EDIT_ZOOM + 0.5);
@@ -85,7 +85,7 @@ function cellFromEvent(evt) {
   const py = (evt.clientY - rect.top) * scaleY;
   const x = Math.floor(px / EDIT_ZOOM);
   const y = Math.floor(py / EDIT_ZOOM);
-  if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return null;
+  if (x < 0 || x >= GRID_COLS || y < 0 || y >= GRID_ROWS) return null;
   return { x, y };
 }
 
@@ -116,7 +116,7 @@ function wireTools() {
     });
   });
   $("btn-clear").addEventListener("click", () => {
-    grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+    grid = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(false));
     update();
   });
 }
