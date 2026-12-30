@@ -44,6 +44,21 @@ function buildCodepointString(cols, bold) {
   return out;
 }
 
+/** Escape every char outside printable ASCII as \uXXXX (lowercase hex, zero-padded to
+ * 4 digits) - e.g. the section sign becomes \u00a7. Printable ASCII passes through literally. */
+function toEscapedAscii(str) {
+  let out = "";
+  for (const ch of str) {
+    const cp = ch.codePointAt(0);
+    if (cp >= 0x20 && cp <= 0x7e) {
+      out += ch;
+    } else {
+      out += "\\u" + cp.toString(16).padStart(4, "0");
+    }
+  }
+  return out;
+}
+
 /** Width in game-pixels this shape will advance (before the next character). */
 function shapeWidth(cols, bold) {
   return cols.length + (bold ? 2 : 1);
@@ -420,6 +435,26 @@ function update() {
   });
   $("out-book-new").value = genBookNew(pageComponents);
   $("out-book-old").value = genBookOld(pageComponents);
+
+  // raw codepoint string - only expressible as a single flat string when the whole
+  // input is one uniform style (no &-codes, no default-styling checkboxes)
+  const rawNote = $("raw-disabled-note");
+  const rawContent = $("raw-content");
+  const onlyComponent = components.length === 1 ? components[0] : null;
+  const isPlainRun = !!onlyComponent && !onlyComponent.color && !onlyComponent.bold &&
+    !onlyComponent.italic && !onlyComponent.underlined && !onlyComponent.strikethrough;
+  if (isPlainRun) {
+    rawNote.classList.add("hidden");
+    rawContent.classList.remove("hidden");
+    const rawText = onlyComponent.text;
+    $("out-raw-codepoints").value = rawText;
+    $("out-raw-escaped").value = toEscapedAscii(rawText);
+  } else {
+    rawNote.classList.remove("hidden");
+    rawContent.classList.add("hidden");
+    $("out-raw-codepoints").value = "";
+    $("out-raw-escaped").value = "";
+  }
 
   // other
   $("out-scoreboard").value = genScoreboard(components);
