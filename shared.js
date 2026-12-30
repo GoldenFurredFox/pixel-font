@@ -11,6 +11,37 @@ const B_INTER  = "\uF0AE"; // -3
 const B_INTRA  = "\uF0AF"; // -4
 const COL_SKIP = "\uF0B0"; // +1, for blank interior columns
 
+/* ---------------- Column-shape helpers ---------------- */
+/* Shared by app.js (per-character shapes.json lookups) and draw.js
+ * (user-drawn 8x8 shapes) - anything that reduces to "a bitmask of lit
+ * rows per column" can use these. */
+
+function maskToRows(mask) {
+  const out = [];
+  for (let y = 0; y < 12; y++) if ((mask >> y) & 1) out.push(y);
+  return out;
+}
+
+/** cols: array of int bitmasks (already trimmed of trailing blank columns). */
+function buildCodepointString(cols, bold) {
+  const maxx = cols.length - 1;
+  if (maxx < 0) return "";
+  const intra = bold ? B_INTRA : NB_INTRA;
+  const inter = bold ? B_INTER : NB_INTER;
+  let out = "";
+  for (let x = 0; x <= maxx; x++) {
+    const lit = maskToRows(cols[x]);
+    if (lit.length > 0) {
+      out += lit.map(y => ROWS[y]).join(intra);
+      if (x < maxx) out += inter;
+      else if (bold) out += NB_INTER;
+    } else if (x < maxx) {
+      out += COL_SKIP;
+    }
+  }
+  return out;
+}
+
 /* ---------------- Output generators ---------------- */
 /* Each takes a components array (an array of {text, color?, bold?, ...}
  * Minecraft text-component objects) and wraps it in the right command. */
