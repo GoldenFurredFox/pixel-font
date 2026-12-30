@@ -153,6 +153,29 @@
       </div>
     </div>
   </section>
+
+  <section class="panel" id="raw-panel">
+    <h2>4. Raw codepoint string (plain text only)</h2>
+    <p class="hint">The bare sequence of invisible glyphs the pack actually reads, with no
+    Minecraft JSON wrapper around it &mdash; handy for pasting straight into NBT strings,
+    lang files, or anything else that just wants a plain string. Only available when the
+    whole input uses one single style throughout (no per-letter <code>&amp;</code>-codes,
+    and the default-styling checkboxes above all left off), since colored/formatted text has
+    to be split into separate JSON components and can't be expressed as one flat string.</p>
+    <div id="raw-disabled-note" class="warning hidden">Disabled &mdash; this input uses
+    color or formatting (from an <code>&amp;</code>-code or a default-styling checkbox), so
+    it can't be flattened into a single string. Clear those to re-enable this box.</div>
+    <div id="raw-content">
+      <label class="small-label">Raw codepoints (literal characters)</label>
+      <textarea class="output-box" id="out-raw-codepoints" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-raw-codepoints">Copy raw codepoints</button>
+
+      <label class="small-label" style="margin-top:0.75rem;">Escaped ASCII (<code>\uXXXX</code>
+      per codepoint, the same way you'd write <code>\u00a7</code> for the section sign)</label>
+      <textarea class="output-box" id="out-raw-escaped" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-raw-escaped">Copy escaped string</button>
+    </div>
+  </section>
 </main>
 
 <footer>
