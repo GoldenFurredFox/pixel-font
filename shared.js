@@ -11,6 +11,24 @@ const B_INTER  = "\uF0AE"; // -3
 const B_INTRA  = "\uF0AF"; // -4
 const COL_SKIP = "\uF0B0"; // +1, for blank interior columns
 
+/* ---------------- Legacy color tables ---------------- */
+/* Shared by app.js (&-code parsing/preview/MOTD) and motd-image.js (nearest-
+ * legacy-color matching for pre-1.16-safe MOTD drawings). */
+
+const COLOR_NAMES = {
+  "0": "black", "1": "dark_blue", "2": "dark_green", "3": "dark_aqua",
+  "4": "dark_red", "5": "dark_purple", "6": "gold", "7": "gray",
+  "8": "dark_gray", "9": "blue", "a": "green", "b": "aqua",
+  "c": "red", "d": "light_purple", "e": "yellow", "f": "white",
+};
+const LEGACY_COLOR_CODE = Object.fromEntries(Object.entries(COLOR_NAMES).map(([k, v]) => [v, k]));
+const COLOR_HEX = {
+  black: "#000000", dark_blue: "#0000AA", dark_green: "#00AA00", dark_aqua: "#00AAAA",
+  dark_red: "#AA0000", dark_purple: "#AA00AA", gold: "#FFAA00", gray: "#AAAAAA",
+  dark_gray: "#555555", blue: "#5555FF", green: "#55FF55", aqua: "#55FFFF",
+  red: "#FF5555", light_purple: "#FF55FF", yellow: "#FFFF55", white: "#FFFFFF",
+};
+
 /* ---------------- Column-shape helpers ---------------- */
 /* Shared by app.js (per-character shapes.json lookups) and draw.js
  * (user-drawn 8x8 shapes) - anything that reduces to "a bitmask of lit
