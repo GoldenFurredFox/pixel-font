@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Font MOTD Image Tool</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Pixel Font MOTD Image Tool</h1>
+  <p class="sub">Upload a <strong>266&times;21</strong> image and get back a ready-to-paste
+  <code>motd=</code> value for <code>server.properties</code> &mdash; two lines of text that,
+  when a client has the <strong>Pixel Font</strong> resource pack active, render your image in
+  the multiplayer server list. Same overlapping-glyph codepoint trick as the rest of this
+  site, just addressed per-pixel instead of per-character.</p>
+  <nav class="page-nav"><a href="index.html">Text converter</a> &middot; <a href="skin.html">Skin face tool (1.16+)</a> &middot; <a href="draw.html">Drawing tool</a> &middot; <a href="motd-image.html" class="active">MOTD image tool</a> &middot; <a href="https://modrinth.com/resourcepack/pixel-font">Modrinth resource pack (not currently up)</a> &middot; <a href="https://www.curseforge.com/minecraft/texture-packs/pixel-font">CurseForge texture pack (not up yet)</a></nav>
+</header>
+
+<main>
+  <section class="panel" id="input-panel">
+    <h2>1. Upload your image</h2>
+    <p class="hint">Must be <strong>exactly 266&times;21 pixels</strong>. A server MOTD is two
+    independently-rendered lines of text that sit close enough together on screen that their
+    glyph spaces overlap by 3 rows &mdash; those 3 rows belong to <strong>line 1 only</strong>:
+    line 2 renders on top of line 1 on screen, so if line 2 also tried to draw into that shared
+    band it would paint over whatever line 1 put there. That leaves 12 + 9 = 21 usable rows total
+    (line 1: source rows 0&ndash;11; line 2: source rows 12&ndash;20, with line 2's own top 3
+    glyph rows always left blank). Transparent/low-alpha pixels are treated as "off".</p>
+
+    <input type="file" id="file-input" accept="image/*">
+    <div id="dimension-warning" class="warning hidden"></div>
+
+    <div class="version-warning">
+      <strong>Color note:</strong> true per-pixel colors in a MOTD are encoded using Minecraft's
+      extended hex-color codes (<code>&sect;x&sect;R&sect;R&sect;G&sect;G&sect;B&sect;B</code>),
+      which were only added in <strong>1.16</strong>. A client on an <strong>older version does
+      not understand that encoding at all</strong> &mdash; it reads <code>&sect;x</code> as an
+      unrecognized code (silently dropped), and then reads each of the six remaining
+      <code>&sect;</code>+hex-digit pairs as an ordinary single-digit legacy color code in its own
+      right, each one overwriting the last. The practical effect is that your intended color
+      isn't just missing or stripped cleanly &mdash; it gets <strong>replaced by whatever single
+      legacy color the last hex digit happens to correspond to</strong>, which is usually not a
+      color you'd have picked on purpose. If players on older versions matter to you, use the
+      <strong>Legacy-safe</strong> output below instead &mdash; it maps every pixel to the
+      nearest of Minecraft's 16 standard colors up front, so it looks intentional (if less
+      precise) on every version, 1.16+ included.
+    </div>
+  </section>
+
+  <section class="panel hidden" id="preview-panel">
+    <h2>2. Preview</h2>
+    <p class="hint">Both lines rendered together at their real relative position, from the
+    shape data your image produced &mdash; not a real Minecraft render, but pixel-accurate to
+    it.</p>
+    <canvas id="canvas-preview"></canvas>
+  </section>
+
+  <section class="panel hidden" id="output-panel">
+    <h2>3. Get your <code>motd=</code> value</h2>
+
+    <div class="variant">
+      <div class="variant-label">True color (1.16+ clients only)</div>
+      <textarea class="output-box" id="out-true" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-true">Copy</button>
+    </div>
+    <div class="variant">
+      <div class="variant-label">Legacy-safe (nearest of the 16 standard colors, all versions)</div>
+      <textarea class="output-box" id="out-legacy" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-legacy">Copy</button>
+    </div>
+
+    <p class="hint">Paste the whole line as the value of <code>motd=</code> in
+    <code>server.properties</code> (the literal line break in the middle is required and
+    expected &mdash; it's what separates the two MOTD lines). Like the main converter's MOTD
+    output, without the Pixel Font pack active on the connecting client this just shows as
+    blank/placeholder glyphs in the server list &mdash; confirmed behavior, same as the
+    text-based MOTD output.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Part of the Pixel Font project. No Minecraft/Mojang assets are bundled anywhere in this
+  page &mdash; everything here is derived from your own uploaded image, processed entirely in
+  your browser (nothing is uploaded anywhere).</p>
+</footer>
+
+<script src="shared.js"></script>
+<script src="motd-image.js"></script>
+</body>
+</html>
