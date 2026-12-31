@@ -55,12 +55,9 @@ function lookupChar(ch, era) {
  * literal text) but has no effect, and is reported as a warning.
  */
 
-const COLOR_NAMES = {
-  "0": "black", "1": "dark_blue", "2": "dark_green", "3": "dark_aqua",
-  "4": "dark_red", "5": "dark_purple", "6": "gold", "7": "gray",
-  "8": "dark_gray", "9": "blue", "a": "green", "b": "aqua",
-  "c": "red", "d": "light_purple", "e": "yellow", "f": "white",
-};
+// COLOR_NAMES/COLOR_HEX/LEGACY_COLOR_CODE live in shared.js now - motd-image.js
+// needs them too (for nearest-legacy-color matching), so they moved out of
+// this file to avoid duplicating/drifting from a second copy.
 const STYLE_CODES = { l: "bold", o: "italic", n: "underlined", m: "strikethrough" };
 
 function freshState() {
@@ -253,13 +250,7 @@ function drawPreview(canvas, tokens, era) {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, widthPx, heightPx);
 
-  const COLOR_HEX = {
-    black: "#000000", dark_blue: "#0000AA", dark_green: "#00AA00", dark_aqua: "#00AAAA",
-    dark_red: "#AA0000", dark_purple: "#AA00AA", gold: "#FFAA00", gray: "#AAAAAA",
-    dark_gray: "#555555", blue: "#5555FF", green: "#55FF55", aqua: "#55FFFF",
-    red: "#FF5555", light_purple: "#FF55FF", yellow: "#FFFF55", white: "#FFFFFF",
-  };
-
+  // COLOR_HEX lives in shared.js now.
   for (const d of draws) {
     ctx.fillStyle = COLOR_HEX[d.state.color] || "#FFFFFF";
     const skew = d.state.italic ? 2 : 0; // crude italic lean, top shifted right
@@ -281,9 +272,8 @@ function drawPreview(canvas, tokens, era) {
 }
 
 /* ---------------- MOTD (app.js-specific; genChat/genSign/genScoreboard/
- * genTitle/genBossbar live in shared.js) ---------------- */
-
-const LEGACY_COLOR_CODE = Object.fromEntries(Object.entries(COLOR_NAMES).map(([k, v]) => [v, k]));
+ * genTitle/genBossbar/COLOR_NAMES/COLOR_HEX/LEGACY_COLOR_CODE live in
+ * shared.js) ---------------- */
 
 function genMotd(tokens) {
   // Best-effort legacy-formatted string (section-sign codes). Obfuscation
