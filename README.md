@@ -1,6 +1,6 @@
 # Pixel Font Text Converter
 
-A static, client-side site with three pages:
+A static, client-side site with four pages:
 
 - **index.html** &mdash; converts plain text into the overlapping
   negative-advance codepoint sequence the **Pixel Font** resource pack
@@ -15,6 +15,9 @@ A static, client-side site with three pages:
   converted with the same column-bitmask codepoint builder the main
   converter uses per character, just fed a hand-drawn shape instead of a
   `shapes.json` lookup. No color, no fetch, nothing server-side.
+- **motd-image.html** &mdash; uploads a 266&times;21 image and produces a
+  ready-to-paste `motd=` value for `server.properties`, in full color. See
+  its own section below.
 
 No Minecraft/Mojang texture files are bundled or served anywhere in this
 page. `data/shapes.json` contains only *derived* lit-pixel row/column
@@ -23,10 +26,10 @@ comparing the real client font files pixel-by-pixel &mdash; not image data,
 and not redistributable Mojang assets.
 
 This is a plain static site: `index.html`, `skin.html`, `draw.html`,
-`style.css`, `shared.js`, `app.js`, `skin.js`, `draw.js`, and
-`data/shapes.json`. No build step, no dependencies, nothing to compile.
-The pages that need it fetch `data/shapes.json` with a relative path, so
-it works served from a repo root or any subpath.
+`motd-image.html`, `style.css`, `shared.js`, `app.js`, `skin.js`, `draw.js`,
+`motd-image.js`, and `data/shapes.json`. No build step, no dependencies,
+nothing to compile. The pages that need it fetch `data/shapes.json` with a
+relative path, so it works served from a repo root or any subpath.
 
 ## What it does (and doesn't) do
 
@@ -143,6 +146,62 @@ vertically within that one line (the skin tool splits its sign output
 across physical lines instead, which is a design specific to needing a
 different color per row of pixels, not a requirement of the sign format
 itself).
+
+## MOTD image tool (motd-image.html)
+
+Uploads a 266&times;21 image and converts it, per-pixel, into a ready-to-paste
+`motd=` value for `server.properties` &mdash; the server MOTD is two
+independently-rendered text lines, and this tool builds both from your
+image in one pass.
+
+**Row mapping:** a server MOTD's two lines sit close enough together on
+screen that their 12-row glyph spaces overlap by 3 rows. Confirmed against a
+266&times;21 reference image with that exact 3-row band marked white at
+source rows 9&ndash;11: **line 1 reads source rows 0&ndash;11 directly** (all
+12 of its own glyph rows, including the shared band), while **line 2 reads
+only source rows 12&ndash;20**, placed at its own glyph rows 3&ndash;11 &mdash;
+line 2's glyph rows 0&ndash;2 are always left blank and never read the
+source image at all. That band belongs to line 1 exclusively: line 2 renders
+on top of line 1 on screen, so if it also drew into that shared region it
+would paint over whatever line 1 put there. 12 + 9 = 21 rows total, matching
+the required image height exactly.
+
+**Color:** every lit pixel keeps its own actual color from the uploaded
+image (alpha above a small threshold counts as "on"; everything else is
+treated as background). Two output modes are generated:
+
+- **True color** &mdash; exact per-pixel RGB, using Minecraft's 1.16+
+  extended hex-color legacy codes (`&sect;x&sect;R&sect;R&sect;G&sect;G&sect;B&sect;B`,
+  one `&sect;`+hex-digit pair per digit of the color). **Destroys the
+  intended color on any client older than 1.16**: an older client doesn't
+  recognize `&sect;x` at all (silently ignored), then reads each of the six
+  remaining `&sect;`+digit pairs as its own ordinary single-digit legacy
+  color code, each one overwriting the last &mdash; so the pixel ends up
+  showing whichever single legacy color the *last* hex digit happens to
+  correspond to, not a clean failure. The page's warning banner spells this
+  out for anyone about to rely on it.
+- **Legacy-safe** &mdash; every pixel's color is matched up front to the
+  nearest of Minecraft's 16 standard colors (plain Euclidean distance in RGB
+  space, not perceptually weighted &mdash; a saturated color can land on a
+  slightly different-looking match than you'd expect by eye, e.g. a bright
+  red mapping to `dark_red` rather than `red`), using the same
+  `COLOR_NAMES`/`COLOR_HEX`/`LEGACY_COLOR_CODE` tables the main converter's
+  `&`-code parsing uses. Safe on every version, 1.16+ included.
+
+Adjacent pixels of the identical color are merged into a single run (same
+idea as the heart/sign examples worked through earlier in this project) to
+keep the output shorter. The horizontal trim (dropping unused trailing
+columns) is computed once, shared between both lines, so they can't drift
+out of alignment with each other even though they're built from different
+source rows. Verified: with colors stripped back out, the codepoint stream
+this tool produces for a single-color test shape is byte-for-byte identical
+to the plain monochrome `buildCodepointString` output for the same shape;
+line 2's output was also confirmed to never contain glyph rows 0&ndash;2,
+even when every source pixel is lit.
+
+Dimensions are checked strictly &mdash; anything other than exactly
+266&times;21 is rejected with an explanation rather than auto-cropped or
+padded.
 
 ## Known caveats
 
