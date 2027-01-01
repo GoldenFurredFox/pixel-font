@@ -203,6 +203,24 @@ Dimensions are checked strictly &mdash; anything other than exactly
 266&times;21 is rejected with an explanation rather than auto-cropped or
 padded.
 
+**Pure-white shortcut:** if every opaque pixel in the uploaded image is
+exactly `#FFFFFF`, the tool assumes you're using white/transparent as a
+plain on/off mask rather than deliberately choosing white as a color, and
+skips color-code insertion entirely &mdash; both output boxes become the
+same plain codepoint string with no `&sect;`-codes at all (white is already
+Minecraft's default text color with no formatting applied, so there's
+nothing worth encoding). Checking is done over every opaque pixel captured
+while splitting the two lines, which between them cover all 21 source rows
+exactly once with no gap and no double-count.
+
+**Line separator:** the two lines are joined with the literal two-character
+sequence `\n` (a backslash followed by the letter n), not an actual newline
+character. `server.properties` is a one-key-per-line file format, so an
+actual embedded line break in the `motd=` value would truncate the line
+early and corrupt the file; the standard Java properties loader Minecraft's
+server uses unescapes a literal `\n` back into a real line break when it
+reads the file, which is what actually produces the two-line MOTD.
+
 ## Known caveats
 
 - Sign line-wrapping uses an estimated pixel-width budget computed

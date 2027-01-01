@@ -192,13 +192,41 @@ function handleImage(img) {
   $("preview-panel").classList.remove("hidden");
   drawPreview($("canvas-preview"), line1Trimmed, line2Trimmed, colorAt1, colorAt2, trimmedWidth);
 
-  const line1True = buildMotdLine(line1Trimmed, colorAt1, "true");
-  const line2True = buildMotdLine(line2Trimmed, colorAt2, "true");
-  const line1Legacy = buildMotdLine(line1Trimmed, colorAt1, "legacy");
-  const line2Legacy = buildMotdLine(line2Trimmed, colorAt2, "legacy");
+  // If every opaque pixel in the whole image is pure white, there's no
+  // actual color data here - the image is a plain on/off mask that happens
+  // to use white instead of some other "on" color. Treat that as intent: a
+  // single flat (default, white) color map, and skip color-code insertion
+  // entirely rather than still running every pixel through the nearest-
+  // color/hex machinery for no visual benefit (white is already the
+  // default color with no formatting codes at all). Checking the two color
+  // tables covers every opaque pixel in the source image exactly once -
+  // table1 reads source rows 0-11, table2 reads source rows 12-20, so
+  // together they span all 21 rows with no gap and no double-count.
+  const allColors = [...colorTable1.values(), ...colorTable2.values()];
+  const isPureWhiteMonochrome = allColors.length > 0
+    && allColors.every(c => c.r === 255 && c.g === 255 && c.b === 255);
 
-  $("out-true").value = line1True + "\n" + line2True;
-  $("out-legacy").value = line1Legacy + "\n" + line2Legacy;
+  let line1True, line2True, line1Legacy, line2Legacy;
+  if (isPureWhiteMonochrome) {
+    const plain1 = buildCodepointString(line1Trimmed, false);
+    const plain2 = buildCodepointString(line2Trimmed, false);
+    line1True = line1Legacy = plain1;
+    line2True = line2Legacy = plain2;
+  } else {
+    line1True = buildMotdLine(line1Trimmed, colorAt1, "true");
+    line2True = buildMotdLine(line2Trimmed, colorAt2, "true");
+    line1Legacy = buildMotdLine(line1Trimmed, colorAt1, "legacy");
+    line2Legacy = buildMotdLine(line2Trimmed, colorAt2, "legacy");
+  }
+
+  // server.properties is one-key-per-line, so an actual embedded newline
+  // character would truncate the motd= line early and corrupt the file -
+  // the literal two-character escape sequence \n is what belongs on disk;
+  // the server's own properties loader unescapes it back into a real line
+  // break when it reads the file.
+  const LITERAL_BACKSLASH_N = "\\n";
+  $("out-true").value = line1True + LITERAL_BACKSLASH_N + line2True;
+  $("out-legacy").value = line1Legacy + LITERAL_BACKSLASH_N + line2Legacy;
   $("output-panel").classList.remove("hidden");
 }
 
