@@ -72,9 +72,10 @@ relative path, so it works served from a repo root or any subpath.
 
 Fetches a player's actual skin by username or UUID and renders their 8&times;8
 head as real-color pixel-font text: one colored text component per visible
-pixel, drawn on rows 4&ndash;11 of the same 12-row glyph atlas (normal cap
-height down to one pixel below the baseline, so it sits at normal-text
-height). Generates both a "without hat" version (just the base face) and a
+pixel, drawn on rows 3&ndash;10 of the same 12-row glyph atlas &mdash; one pixel
+higher than strict cap-height placement (rows 4&ndash;11) would put it, for a
+more vertically-centered look (3 blank rows above the face, 1 below, rather
+than 4 above and 0 below). Generates both a "without hat" version (just the base face) and a
 "with hat" version (the second-layer overlay alpha-composited over the base
 and flattened to one opaque color per pixel first, since Minecraft's text
 `color` field has no alpha channel).
@@ -125,9 +126,9 @@ so there's no color, no formatting, and no fetch involved at all.
 
 **Row placement:** all 12 rows of the glyph atlas are drawable, with no
 reserved margin &mdash; local row `y` maps straight to `ROWS[y]`, top to
-bottom. (The skin-face tool reserves rows 4&ndash;11 specifically, since a
-player head needs to sit at normal cap-height; this tool has no such
-constraint, so it uses the whole space.) The preview panel renders exactly
+bottom. (The skin-face tool reserves rows 3&ndash;10 specifically, for a
+centered-looking player head; this tool has no such constraint, so it uses
+the whole space.) The preview panel renders exactly
 what the editing grid holds, pixel for pixel.
 
 **Blank columns:** a fully blank column that has a lit column somewhere to

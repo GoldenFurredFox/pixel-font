@@ -6,7 +6,7 @@
  *
  * Full 12x12 canvas: 12 columns wide, and all 12 rows of the glyph space
  * (indices 0-11) are drawable - no reserved margin rows, unlike the
- * skin-face tool's fixed rows 4-11. Local row y maps straight to ROWS[y].
+ * skin-face tool's fixed rows 3-10. Local row y maps straight to ROWS[y].
  */
 
 const GRID_COLS = 12;

@@ -77,10 +77,13 @@ function toGrid(imgData) {
 
 /**
  * Builds the component array for an 8x8 pixel grid: one text component per
- * visible pixel, using rows 4-11 (U+F0A4-U+F0AB) top-to-bottom and the same
+ * visible pixel, using rows 3-10 (U+F0A3-U+F0AA) top-to-bottom and the same
  * inter/intra-column retreat convention as the main shape algorithm
  * (including the blank-interior-column U+F0B0 fix, and trimming trailing
  * blank columns the same way a letter's blank edge columns get trimmed).
+ * Raised one pixel from a strict cap-height placement (rows 4-11) per
+ * explicit request, for a more vertically-centered look in the 12-row
+ * glyph space (3 blank rows above, 1 below, rather than 4 above, 0 below).
  */
 function gridToComponents(grid) {
   const columns = []; // columns[x] = [{y, hex}, ...] visible cells top-to-bottom
@@ -108,7 +111,7 @@ function gridToComponents(grid) {
       continue;
     }
     col.forEach((cell, i) => {
-      const rowCodepoint = ROWS[4 + cell.y]; // rows 4..11
+      const rowCodepoint = ROWS[3 + cell.y]; // rows 3..10 (one pixel higher than cap-height placement)
       let text = rowCodepoint;
       const isLastRowInColumn = i === col.length - 1;
       if (!isLastRowInColumn) {
