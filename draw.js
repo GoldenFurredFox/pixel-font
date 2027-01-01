@@ -22,20 +22,29 @@ function $(id) { return document.getElementById(id); }
 
 /* ---------------- Grid -> codepoint string ---------------- */
 
-/** Builds the trimmed column-bitmask array: one entry per column up to (and
- * including) the last column that has any lit pixel; trailing all-blank
- * columns are dropped entirely rather than being drawn as a skip. */
+/** Builds the trimmed column-bitmask array: one entry per column from the
+ * first column with any lit pixel through the last, inclusive. Both leading
+ * and trailing all-blank columns are dropped entirely (rather than leading
+ * ones being drawn as skips) so the shape's output is always flush, no
+ * matter where on the edit grid it was drawn - only the shape itself, not
+ * its position in the 12x12 canvas, is meaningful here. */
 function toCols() {
-  let maxVisibleX = -1;
+  let minVisibleX = -1, maxVisibleX = -1;
+  for (let x = 0; x < GRID_COLS; x++) {
+    for (let y = 0; y < GRID_ROWS; y++) {
+      if (grid[y][x]) { minVisibleX = x; break; }
+    }
+    if (minVisibleX !== -1) break;
+  }
+  if (minVisibleX === -1) return [];
   for (let x = GRID_COLS - 1; x >= 0; x--) {
     for (let y = 0; y < GRID_ROWS; y++) {
       if (grid[y][x]) { maxVisibleX = x; break; }
     }
     if (maxVisibleX !== -1) break;
   }
-  if (maxVisibleX === -1) return [];
   const cols = [];
-  for (let x = 0; x <= maxVisibleX; x++) {
+  for (let x = minVisibleX; x <= maxVisibleX; x++) {
     let mask = 0;
     for (let y = 0; y < GRID_ROWS; y++) {
       if (grid[y][x]) mask |= 1 << y;
