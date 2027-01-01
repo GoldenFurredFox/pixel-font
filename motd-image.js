@@ -271,4 +271,5 @@ function wireCopyButtons() {
 (function init() {
   wireFileInput();
   wireCopyButtons();
+  wireNavTooltips();
 })();

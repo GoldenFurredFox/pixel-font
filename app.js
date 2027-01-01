@@ -414,5 +414,6 @@ function wireInputs() {
   wireTabs();
   wireCopyButtons();
   wireInputs();
+  wireNavTooltips();
   update();
 })();

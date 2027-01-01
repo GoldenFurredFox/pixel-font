@@ -220,10 +220,65 @@ footer {
   color: var(--text-dim);
   text-decoration: none;
   margin-right: 0.3rem;
+  transition: color 0.2s ease;
 }
 .page-nav a:hover, .page-nav a.active {
   color: var(--accent);
   text-decoration: underline;
+}
+
+/* Outbound (Modrinth/CurseForge) links: brand icon, label, external-link
+ * icon, all inside one <a> so hovering any of the three tweens all of them
+ * together (icons use currentColor, so they follow the anchor's own
+ * animated `color` - no separate transition needed on the <svg>s). Brand
+ * hover color overrides the generic accent-color hover above via higher
+ * selector specificity (.page-nav a.modrinth:hover beats .page-nav a:hover). */
+.page-nav a.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.page-nav a.brand-link .brand-icon,
+.page-nav a.brand-link .ext-icon {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+}
+.page-nav a.brand-link .brand-icon {
+  fill: currentColor;
+}
+.page-nav a.brand-link .ext-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.page-nav a.modrinth:hover {
+  color: #00af5c;
+}
+.page-nav a.curseforge:hover {
+  color: #f16436;
+}
+
+.nav-tooltip {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 6px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+.nav-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .skin-grid {

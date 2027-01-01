@@ -91,3 +91,31 @@ function genTitle(components) {
 function genBossbar(components) {
   return `/bossbar add pixelfont ${JSON.stringify(components)}`;
 }
+
+
+/* ---------------- Nav link tooltip (mouse-following) ---------------- */
+/* The nav is identical on every page, so this lives here rather than being
+ * duplicated in each page's own script. Any <a> with a data-tooltip
+ * attribute gets a small label that follows the cursor while hovered,
+ * instead of the browser's slow/fixed-position default title tooltip. */
+function wireNavTooltips() {
+  const targets = document.querySelectorAll(".page-nav a[data-tooltip]");
+  if (targets.length === 0) return;
+  const tip = document.createElement("div");
+  tip.className = "nav-tooltip";
+  document.body.appendChild(tip);
+  function move(e) {
+    tip.style.left = (e.clientX + 14) + "px";
+    tip.style.top = (e.clientY + 18) + "px";
+  }
+  targets.forEach(a => {
+    a.addEventListener("mouseenter", () => {
+      tip.textContent = a.dataset.tooltip;
+      tip.classList.add("visible");
+    });
+    a.addEventListener("mousemove", move);
+    a.addEventListener("mouseleave", () => {
+      tip.classList.remove("visible");
+    });
+  });
+}

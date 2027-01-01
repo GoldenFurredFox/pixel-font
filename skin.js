@@ -276,6 +276,7 @@ function wireCopyButtons() {
 (function init() {
   wireTabs();
   wireCopyButtons();
+  wireNavTooltips();
   $("btn-fetch").addEventListener("click", fetchAndRender);
   $("input-username").addEventListener("keydown", (e) => { if (e.key === "Enter") fetchAndRender(); });
 })();

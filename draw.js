@@ -201,5 +201,6 @@ function wireTabs() {
   wireTools();
   wireCopyButtons();
   wireTabs();
+  wireNavTooltips();
   update();
 })();
