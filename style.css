@@ -265,7 +265,7 @@ footer {
   position: fixed;
   z-index: 50;
   pointer-events: none;
-  background: var(--panel);
+  background: #24262c;
   border: 1px solid var(--panel-border);
   color: var(--text-dim);
   font-size: 0.75rem;
