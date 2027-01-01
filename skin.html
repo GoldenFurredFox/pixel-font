@@ -67,6 +67,10 @@
 
   <section class="panel" id="output-panel" style="display:none;">
     <h2>3. Output</h2>
+    <div class="options-row">
+      <label class="toggle"><input type="radio" name="hat-mode" id="hat-mode-off" value="hatless" checked> Without hat</label>
+      <label class="toggle"><input type="radio" name="hat-mode" id="hat-mode-on" value="hat"> With hat</label>
+    </div>
     <div class="tabs">
       <button class="tab-btn active" data-tab="skin-chat">Chat</button>
       <button class="tab-btn" data-tab="skin-sign">Sign</button>
@@ -74,30 +78,28 @@
     </div>
 
     <div class="tab-content active" id="tab-skin-chat">
-      <p class="hint">One command per variant &mdash; sends the face as a chat message to yourself.</p>
-      <label class="small-label">Without hat</label>
-      <textarea class="output-box" id="out-chat-hatless" readonly rows="3"></textarea>
-      <button class="copy-btn" data-target="out-chat-hatless">Copy command</button>
-      <label class="small-label" style="display:block;margin-top:0.8rem;">With hat</label>
-      <textarea class="output-box" id="out-chat-hat" readonly rows="3"></textarea>
-      <button class="copy-btn" data-target="out-chat-hat">Copy command</button>
+      <p class="hint">Sends the face as a chat message to yourself.</p>
+      <textarea class="output-box" id="out-chat" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-chat">Copy command</button>
     </div>
 
     <div class="tab-content" id="tab-skin-sign">
-      <p class="hint">An 8-row-tall face doesn't fit on a 4-line sign at 1:1 scale &mdash; this
-      places all 8 rows across two signs (4 rows each), "with hat" variant, post-1.20 NBT.</p>
-      <textarea class="output-box" id="out-sign" readonly rows="6"></textarea>
-      <button class="copy-btn" data-target="out-sign">Copy commands</button>
+      <p class="hint">A face is 8 pixels tall, but that's 8 pixel-<em>rows</em>, not 8 lines of
+      text &mdash; exactly like any letter in the main converter, each row is a stacked codepoint
+      at the same column position, not its own physical sign line. So the whole face fits on a
+      single line of one sign, post-1.20 NBT; the other three lines are left blank.</p>
+      <textarea class="output-box" id="out-sign" readonly rows="3"></textarea>
+      <button class="copy-btn" data-target="out-sign">Copy command</button>
     </div>
 
     <div class="tab-content" id="tab-skin-title">
-      <label class="small-label">Title ("with hat")</label>
+      <label class="small-label">Title</label>
       <textarea class="output-box" id="out-title" readonly rows="3"></textarea>
       <button class="copy-btn" data-target="out-title">Copy command</button>
-      <label class="small-label" style="display:block;margin-top:0.8rem;">Boss bar ("with hat")</label>
+      <label class="small-label" style="display:block;margin-top:0.8rem;">Boss bar</label>
       <textarea class="output-box" id="out-bossbar" readonly rows="3"></textarea>
       <button class="copy-btn" data-target="out-bossbar">Copy command</button>
-      <label class="small-label" style="display:block;margin-top:0.8rem;">Scoreboard objective ("with hat")</label>
+      <label class="small-label" style="display:block;margin-top:0.8rem;">Scoreboard objective</label>
       <textarea class="output-box" id="out-scoreboard" readonly rows="3"></textarea>
       <button class="copy-btn" data-target="out-scoreboard">Copy command</button>
     </div>

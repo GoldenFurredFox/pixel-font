@@ -149,49 +149,43 @@ function drawGridPreview(canvas, grid) {
   }
 }
 
-/* ---------------- Sign output (2 signs, 4 rows each, "with hat") -------- */
+/* ---------------- Sign output (1 sign, 1 line) -------------------------- */
+/* A face is 8 pixels tall, but that's 8 *pixel-rows*, not 8 *lines of text*
+ * - exactly like any letter in the main converter, each pixel-row is a
+ * stacked row-codepoint at the same column position (via the intra-column
+ * retreat), not its own physical text line. gridToComponents already builds
+ * the whole face as one such component run, so it fits a single sign line
+ * unchanged; the other three lines are left blank. */
 
 function genSkinSign(grid) {
-  // Each sign line draws 4 rows of the 8x8 face as its own mini component
-  // run (same per-pixel-component approach as gridToComponents, but scoped
-  // to a 4-row band so it fits a sign's 4 lines).
-  function bandComponents(rowStart) {
-    const lines = [];
-    for (let dy = 0; dy < 4; dy++) {
-      const y = rowStart + dy;
-      const line = [];
-      let lastVisibleX = -1;
-      for (let x = FACE_SIZE - 1; x >= 0; x--) {
-        if (grid[y][x][3] >= ALPHA_THRESHOLD) { lastVisibleX = x; break; }
-      }
-      for (let x = 0; x <= lastVisibleX; x++) {
-        const [r, g, b, a] = grid[y][x];
-        if (a < ALPHA_THRESHOLD) {
-          line.push({ text: x < lastVisibleX ? COL_SKIP : "" });
-        } else {
-          line.push({ text: ROWS[4] + (x < lastVisibleX ? NB_INTER : ""), color: pixelHex(r, g, b) });
-          // ^ a single-row band only ever draws ONE row per column, so we
-          // reuse row-slot 4 purely as "a lit pixel at this vertical
-          // position in its own line" - the sign line itself provides the
-          // vertical separation, not the row codepoint's own ascent.
-        }
-      }
-      lines.push(line);
-    }
-    return lines;
-  }
-  const topHalf = bandComponents(0);
-  const bottomHalf = bandComponents(4);
-  const signTop = genSign(topHalf, "new");
-  const signBottom = genSign(bottomHalf, "new");
-  return `# Top half (rows 1-4):\n${signTop}\n\n# Bottom half (rows 5-8):\n${signBottom}`;
+  const comp = gridToComponents(grid);
+  const line = comp.length ? comp : [{ text: "" }];
+  return genSign([line], "new");
 }
 
 /* ---------------- Main flow ---------------- */
 
 let currentHatless = null;
 let currentHat = null;
+let compHatless = null;
+let compHat = null;
 let hasHatLayer = false;
+
+/** Fills every output box from whichever grid/components the "Without hat" /
+ * "With hat" toggle above the tabs currently selects - no refetch needed,
+ * just swaps which already-computed variant feeds all five outputs. */
+function renderOutputs() {
+  if (!compHatless) return; // nothing fetched yet
+  const hat = document.querySelector('input[name="hat-mode"]:checked').value === "hat";
+  const comp = hat ? compHat : compHatless;
+  const grid = hat ? currentHat : currentHatless;
+  const safeComp = comp.length ? comp : [{ text: "" }];
+  $("out-chat").value = genChat(safeComp);
+  $("out-sign").value = genSkinSign(grid);
+  $("out-title").value = genTitle(safeComp);
+  $("out-bossbar").value = genBossbar(safeComp);
+  $("out-scoreboard").value = genScoreboard(safeComp);
+}
 
 async function fetchAndRender() {
   const name = $("input-username").value.trim();
@@ -228,15 +222,9 @@ async function fetchAndRender() {
     drawGridPreview($("canvas-hat"), currentHat);
     $("preview-panel").style.display = "";
 
-    const compHatless = gridToComponents(currentHatless);
-    const compHat = gridToComponents(currentHat);
-
-    $("out-chat-hatless").value = genChat(compHatless.length ? compHatless : [{ text: "" }]);
-    $("out-chat-hat").value = genChat(compHat.length ? compHat : [{ text: "" }]);
-    $("out-sign").value = genSkinSign(currentHat);
-    $("out-title").value = genTitle(compHat.length ? compHat : [{ text: "" }]);
-    $("out-bossbar").value = genBossbar(compHat.length ? compHat : [{ text: "" }]);
-    $("out-scoreboard").value = genScoreboard(compHat.length ? compHat : [{ text: "" }]);
+    compHatless = gridToComponents(currentHatless);
+    compHat = gridToComponents(currentHat);
+    renderOutputs();
     $("output-panel").style.display = "";
 
     status.textContent = `Loaded ${img.naturalWidth}\u00d7${img.naturalHeight} skin for "${name}".`;
@@ -279,4 +267,5 @@ function wireCopyButtons() {
   wireNavTooltips();
   $("btn-fetch").addEventListener("click", fetchAndRender);
   $("input-username").addEventListener("keydown", (e) => { if (e.key === "Enter") fetchAndRender(); });
+  document.querySelectorAll('input[name="hat-mode"]').forEach(r => r.addEventListener("change", renderOutputs));
 })();
