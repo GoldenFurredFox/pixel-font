@@ -1,8 +1,12 @@
 # Pixel Font Text Converter
 
-A static, client-side site with four pages:
+A static, client-side site with a landing page and four tool pages:
 
-- **index.html** &mdash; converts plain text into the overlapping
+- **index.html** &mdash; a project landing page: what Pixel Font is, where to
+  get the resource pack, and a few in-game example screenshots. Not a tool
+  itself; the "Pixel Font" brand text at the top of every tool page links
+  back here.
+- **text-converter.html** &mdash; converts plain text into the overlapping
   negative-advance codepoint sequence the **Pixel Font** resource pack
   (`PixelFont-modern` / `PixelFont-legacy`) renders as pixel-perfect text in
   plain Minecraft chat, signs, scoreboards, titles, and boss bars
@@ -25,11 +29,13 @@ positions (small integers) for each character, worked out offline by
 comparing the real client font files pixel-by-pixel &mdash; not image data,
 and not redistributable Mojang assets.
 
-This is a plain static site: `index.html`, `skin.html`, `draw.html`,
-`motd-image.html`, `style.css`, `shared.js`, `app.js`, `skin.js`, `draw.js`,
-`motd-image.js`, and `data/shapes.json`. No build step, no dependencies,
-nothing to compile. The pages that need it fetch `data/shapes.json` with a
-relative path, so it works served from a repo root or any subpath.
+This is a plain static site: `index.html`, `text-converter.html`,
+`skin.html`, `draw.html`, `motd-image.html`, `style.css`, `shared.js`,
+`app.js`, `skin.js`, `draw.js`, `motd-image.js`, `data/shapes.json`, and a
+handful of screenshots under `showcase/` used only by the landing page. No
+build step, no dependencies, nothing to compile. The pages that need it
+fetch `data/shapes.json` with a relative path, so it works served from a
+repo root or any subpath.
 
 ## What it does (and doesn't) do
 

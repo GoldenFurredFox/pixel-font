@@ -3,149 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pixel Font Text Converter</title>
+<title>Pixel Font</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Pixel Font Text Converter</h1>
-  <p class="sub">Turns ordinary text into the overlapping-glyph codepoint sequence the
-  <strong>Pixel Font</strong> resource pack renders as crisp pixel-perfect text in plain
-  Minecraft chat, signs, scoreboards, titles, and boss bars &mdash; no mods, no
-  bundled Mojang assets. Works with the <code>modern</code> and <code>legacy</code> builds
-  of the pack identically.</p>
-  <nav class="page-nav"><a href="index.html" class="active">Text converter</a> &middot; <a href="skin.html">Skin face tool (1.16+)</a> &middot; <a href="draw.html">Drawing tool</a> &middot; <a href="motd-image.html">MOTD image tool</a> &middot; <a href="https://modrinth.com/resourcepack/pixel-font" class="brand-link modrinth" data-tooltip="Might not be approved yet"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.252.004a11.78 11.768 0 0 0-8.92 3.73 11 10.999 0 0 0-2.17 3.11 11.37 11.359 0 0 0-1.16 5.169c0 1.42.17 2.5.6 3.77.24.759.77 1.899 1.17 2.529a12.3 12.298 0 0 0 8.85 5.639c.44.05 2.54.07 2.76.02.2-.04.22.1-.26-1.7l-.36-1.37-1.01-.06a8.5 8.489 0 0 1-5.18-1.8 5.34 5.34 0 0 1-1.3-1.26c0-.05.34-.28.74-.5a37.572 37.545 0 0 1 2.88-1.629c.03 0 .5.45 1.06.98l1 .97 2.07-.43 2.06-.43 1.47-1.47c.8-.8 1.48-1.5 1.48-1.52 0-.09-.42-1.63-.46-1.7-.04-.06-.2-.03-1.02.18-.53.13-1.2.3-1.45.4l-.48.15-.53.53-.53.53-.93.1-.93.07-.52-.5a2.7 2.7 0 0 1-.96-1.7l-.13-.6.43-.57c.68-.9.68-.9 1.46-1.1.4-.1.65-.2.83-.33.13-.099.65-.579 1.14-1.069l.9-.9-.7-.7-.7-.7-1.95.54c-1.07.3-1.96.53-1.97.53-.03 0-2.23 2.48-2.63 2.97l-.29.35.28 1.03c.16.56.3 1.16.31 1.34l.03.3-.34.23c-.37.23-2.22 1.3-2.84 1.63-.36.2-.37.2-.44.1-.08-.1-.23-.6-.32-1.03-.18-.86-.17-2.75.02-3.73a8.84 8.839 0 0 1 7.9-6.93c.43-.03.77-.08.78-.1.06-.17.5-2.999.47-3.039-.01-.02-.1-.02-.2-.03Zm3.68.67c-.2 0-.3.1-.37.38-.06.23-.46 2.42-.46 2.52 0 .04.1.11.22.16a8.51 8.499 0 0 1 2.99 2 8.38 8.379 0 0 1 2.16 3.449 6.9 6.9 0 0 1 .4 2.8c0 1.07 0 1.27-.1 1.73a9.37 9.369 0 0 1-1.76 3.769c-.32.4-.98 1.06-1.37 1.38-.38.32-1.54 1.1-1.7 1.14-.1.03-.1.06-.07.26.03.18.64 2.56.7 2.78l.06.06a12.07 12.058 0 0 0 7.27-9.4c.13-.77.13-2.58 0-3.4a11.96 11.948 0 0 0-5.73-8.578c-.7-.42-2.05-1.06-2.25-1.06Z"/></svg>Modrinth resource pack<svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a> &middot; <a href="https://www.curseforge.com/minecraft/texture-packs/pixel-font" class="brand-link curseforge"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/></svg>CurseForge texture pack<svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a></nav>
+  <h1>Pixel Font</h1>
+  <p class="sub">The Pixel Font project offers a fun and unique way to draw characters to the
+  Minecraft chat. These web converter tools give you the ability to make your own in-game
+  custom characters, via a pixel-drawing algorithm built from scratch for this project.</p>
+  <nav class="page-nav"><a href="text-converter.html">Text converter</a> &middot; <a href="skin.html">Skin face tool (1.16+)</a> &middot; <a href="draw.html">Drawing tool</a> &middot; <a href="motd-image.html">MOTD image tool</a> &middot; <a href="https://modrinth.com/resourcepack/pixel-font" class="brand-link modrinth" data-tooltip="Might not be approved yet"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.252.004a11.78 11.768 0 0 0-8.92 3.73 11 10.999 0 0 0-2.17 3.11 11.37 11.359 0 0 0-1.16 5.169c0 1.42.17 2.5.6 3.77.24.759.77 1.899 1.17 2.529a12.3 12.298 0 0 0 8.85 5.639c.44.05 2.54.07 2.76.02.2-.04.22.1-.26-1.7l-.36-1.37-1.01-.06a8.5 8.489 0 0 1-5.18-1.8 5.34 5.34 0 0 1-1.3-1.26c0-.05.34-.28.74-.5a37.572 37.545 0 0 1 2.88-1.629c.03 0 .5.45 1.06.98l1 .97 2.07-.43 2.06-.43 1.47-1.47c.8-.8 1.48-1.5 1.48-1.52 0-.09-.42-1.63-.46-1.7-.04-.06-.2-.03-1.02.18-.53.13-1.2.3-1.45.4l-.48.15-.53.53-.53.53-.93.1-.93.07-.52-.5a2.7 2.7 0 0 1-.96-1.7l-.13-.6.43-.57c.68-.9.68-.9 1.46-1.1.4-.1.65-.2.83-.33.13-.099.65-.579 1.14-1.069l.9-.9-.7-.7-.7-.7-1.95.54c-1.07.3-1.96.53-1.97.53-.03 0-2.23 2.48-2.63 2.97l-.29.35.28 1.03c.16.56.3 1.16.31 1.34l.03.3-.34.23c-.37.23-2.22 1.3-2.84 1.63-.36.2-.37.2-.44.1-.08-.1-.23-.6-.32-1.03-.18-.86-.17-2.75.02-3.73a8.84 8.839 0 0 1 7.9-6.93c.43-.03.77-.08.78-.1.06-.17.5-2.999.47-3.039-.01-.02-.1-.02-.2-.03Zm3.68.67c-.2 0-.3.1-.37.38-.06.23-.46 2.42-.46 2.52 0 .04.1.11.22.16a8.51 8.499 0 0 1 2.99 2 8.38 8.379 0 0 1 2.16 3.449 6.9 6.9 0 0 1 .4 2.8c0 1.07 0 1.27-.1 1.73a9.37 9.369 0 0 1-1.76 3.769c-.32.4-.98 1.06-1.37 1.38-.38.32-1.54 1.1-1.7 1.14-.1.03-.1.06-.07.26.03.18.64 2.56.7 2.78l.06.06a12.07 12.058 0 0 0 7.27-9.4c.13-.77.13-2.58 0-3.4a11.96 11.948 0 0 0-5.73-8.578c-.7-.42-2.05-1.06-2.25-1.06Z"/></svg>Modrinth resource pack<svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a> &middot; <a href="https://www.curseforge.com/minecraft/texture-packs/pixel-font" class="brand-link curseforge"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/></svg>CurseForge texture pack<svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a></nav>
 </header>
 
 <main>
-  <section class="panel" id="input-panel">
-    <h2>1. Type your text</h2>
-    <textarea id="input-text" rows="4" placeholder="Type or paste text here&hellip;">Hello, &c&lworld&r!</textarea>
-    <p class="hint">Color and formatting can be set per letter, the same way Minecraft's own
-    <code>&amp;</code>-codes work: <code>&amp;c</code>&ndash;<code>&amp;f</code> / <code>&amp;0</code>&ndash;<code>&amp;9</code>
-    for color, <code>&amp;l</code> bold, <code>&amp;o</code> italic, <code>&amp;n</code> underline,
-    <code>&amp;m</code> strikethrough, <code>&amp;r</code> reset. A color code also resets any active
-    styles, exactly like vanilla. Obfuscated (<code>&amp;k</code>) isn't supported &mdash; it's
-    silently ignored, since random glyph-swapping would break the pack's spacing.</p>
-
-    <div class="options-row">
-      <span class="small-label" style="width:100%;margin-bottom:-0.4rem;">Default styling (applies until the first &-code changes it)</span>
-      <label class="toggle"><input type="checkbox" id="opt-bold"> Bold</label>
-      <label class="toggle"><input type="checkbox" id="opt-italic"> Italic</label>
-      <label class="toggle"><input type="checkbox" id="opt-underline"> Underline</label>
-      <label class="toggle"><input type="checkbox" id="opt-strikethrough"> Strikethrough</label>
-    </div>
-
-    <div class="options-row">
-      <label class="era-label" title="Only affects the 114 characters confirmed to have changed shape between 1.13 and the current version. Everything else is identical either way.">
-        Letterform era:
-        <select id="opt-era">
-          <option value="new" selected>Current (post-Jappa)</option>
-          <option value="old">Pre-Jappa (1.13)</option>
-        </select>
-      </label>
-    </div>
-
-    <div id="warning-box" class="warning hidden"></div>
+  <section class="panel" id="install-panel">
+    <h2>Get the resource pack</h2>
+    <p>For the part of this that needs to be installed on your client, go to either the
+    <a href="https://www.curseforge.com/minecraft/texture-packs/pixel-font">CurseForge</a> or
+    <a href="https://modrinth.com/resourcepack/pixel-font">Modrinth</a> links.</p>
   </section>
 
-  <section class="panel" id="preview-panel">
-    <h2>2. Preview</h2>
-    <p class="hint">Simulated directly from the glyph shape data &mdash; not a real Minecraft
-    render, but pixel-accurate to what the pack produces. When your text contains a changed
-    character, both eras are shown stacked so you can compare before picking one above.</p>
-    <div id="preview-current">
-      <div class="preview-label">Selected era</div>
-      <canvas id="canvas-main"></canvas>
-    </div>
-    <div id="preview-compare" class="hidden">
-      <div class="preview-label" id="preview-compare-label">Other era, for comparison</div>
-      <canvas id="canvas-compare"></canvas>
-    </div>
-  </section>
-
-  <section class="panel" id="output-panel">
-    <h2>3. Get your command</h2>
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="chat">Chat</button>
-      <button class="tab-btn" data-tab="sign">Sign</button>
-      <button class="tab-btn" data-tab="other">Scoreboard / Title / Boss Bar / MOTD</button>
-    </div>
-
-    <div class="tab-content active" id="tab-chat">
-      <p class="hint">Sends the text as a chat message to yourself. Swap <code>@s</code> for
-      <code>@a</code> to broadcast to everyone.</p>
-      <label class="small-label">Minecraft version</label>
-      <select id="chat-version">
-        <option value="modern" selected>1.19.4+ (space provider pack)</option>
-        <option value="legacy">1.13&ndash;1.19.3 (legacy pack)</option>
-      </select>
-      <textarea class="output-box" id="out-chat" readonly rows="4"></textarea>
-      <button class="copy-btn" data-target="out-chat">Copy command</button>
-    </div>
-
-    <div class="tab-content" id="tab-sign">
-      <p class="hint">Signs are narrow &mdash; text gets wrapped to fit 4 lines at a
-      configurable pixel-width budget. Press Enter in the text box above to force a line
-      break directly (word-wrap still applies within each resulting line). Only the first
-      4 lines are used; anything beyond that is dropped rather than spilling onto a second
-      sign. Two command variants are provided since sign NBT changed shape in 1.20.</p>
-      <label class="small-label">Line width budget (game pixels)</label>
-      <input type="number" id="sign-width" value="90" min="20" max="400">
-      <div class="variant">
-        <div class="variant-label">1.20+ (front_text/back_text)</div>
-        <textarea class="output-box" id="out-sign-new" readonly rows="6"></textarea>
-        <button class="copy-btn" data-target="out-sign-new">Copy command</button>
-      </div>
-      <div class="variant">
-        <div class="variant-label">Pre-1.20 (Text1&ndash;Text4)</div>
-        <textarea class="output-box" id="out-sign-old" readonly rows="6"></textarea>
-        <button class="copy-btn" data-target="out-sign-old">Copy command</button>
-      </div>
-    </div>
-
-    <div class="tab-content" id="tab-other">
-      <div class="variant">
-        <div class="variant-label">Scoreboard objective display name</div>
-        <p class="hint">Length limits are version- and server-dependent (historically ~32&ndash;64
-        chars for the display name). If your text is long, it may get truncated server-side &mdash;
-        this tool doesn't enforce a limit for you.</p>
-        <textarea class="output-box" id="out-scoreboard" readonly rows="2"></textarea>
-        <button class="copy-btn" data-target="out-scoreboard">Copy command</button>
-      </div>
-      <div class="variant">
-        <div class="variant-label">Title / subtitle</div>
-        <textarea class="output-box" id="out-title" readonly rows="3"></textarea>
-        <button class="copy-btn" data-target="out-title">Copy command</button>
-      </div>
-      <div class="variant">
-        <div class="variant-label">Boss bar</div>
-        <textarea class="output-box" id="out-bossbar" readonly rows="3"></textarea>
-        <button class="copy-btn" data-target="out-bossbar">Copy command</button>
-      </div>
-      <div class="variant">
-        <div class="variant-label">Server MOTD (server.properties)</div>
-        <p class="hint"><strong>Confirmed working in-game</strong> (server list ping, with the
-        Pixel Font pack active on the connecting client): the plain-string MOTD transmits the
-        codepoints intact and renders through the overridden default font, same as chat/signs/
-        books. Without the pack installed, the same codepoints just show as blank/placeholder
-        glyphs in the server list &mdash; harmless, but worth knowing if you want ordinary text
-        mixed in (via a literal line break) to stay legible to players who haven't installed it
-        yet.</p>
-        <textarea class="output-box" id="out-motd" readonly rows="3"></textarea>
-        <button class="copy-btn" data-target="out-motd">Copy raw text</button>
-      </div>
+  <section class="panel" id="gallery-panel">
+    <h2>Examples</h2>
+    <p class="hint">A few in-game screenshots of the Pixel Font resource pack in use.</p>
+    <div class="gallery">
+      <figure><img src="showcase/1.jpg" alt="A Pixel Font join message, telling new players how to get the resource pack and pointing them to /pfhelp." loading="lazy"><figcaption>A Pixel Font join message, telling new players how to get the resource pack and pointing them to /pfhelp.</figcaption></figure>
+      <figure><img src="showcase/2.jpg" alt="The /notofu command hiding full Pixel Font messages while still letting emoji-based ones through." loading="lazy"><figcaption>The /notofu command hiding full Pixel Font messages while still letting emoji-based ones through.</figcaption></figure>
+      <figure><img src="showcase/3.jpg" alt="In-line emojis in use in the game chat." loading="lazy"><figcaption>In-line emojis in use in the game chat.</figcaption></figure>
+      <figure><img src="showcase/4.jpg" alt="Hovering emojis gives you a tooltip showing how you type them." loading="lazy"><figcaption>Hovering emojis gives you a tooltip showing how you type them.</figcaption></figure>
+      <figure><img src="showcase/5.jpg" alt="The /tofuconversion command flattening Pixel Font text to plain characters, with unsupported glyphs shown as boxes." loading="lazy"><figcaption>The /tofuconversion command flattening Pixel Font text to plain characters, with unsupported glyphs shown as boxes.</figcaption></figure>
+      <figure><img src="showcase/6.jpg" alt="Hovering the emojis within partial tofu conversion still shows the tooltips so you can understand what they are." loading="lazy"><figcaption>Hovering the emojis within partial tofu conversion still shows the tooltips so you can understand what they are.</figcaption></figure>
     </div>
   </section>
 </main>
 
 <footer>
-  <p>Part of the Pixel Font project. No Minecraft/Mojang assets are bundled anywhere in this
-  page &mdash; every character shape here was derived (row/column lit-pixel positions only,
-  no image data) from the real client font files, offline, for calibration.</p>
+  <p>We're not advocating for the bypassing of censorship via the use of this tool. We cannot
+  and will not police exactly how it gets used, so please use it responsibly.</p>
 </footer>
 
 <script src="shared.js"></script>
-<script src="app.js"></script>
+<script>wireNavTooltips();</script>
 </body>
 </html>
