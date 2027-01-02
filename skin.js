@@ -85,47 +85,19 @@ function toGrid(imgData) {
  * explicit request, for a more vertically-centered look in the 12-row
  * glyph space (3 blank rows above, 1 below, rather than 4 above, 0 below).
  */
+/* Converts the face's RGBA pixel grid into the {hex, field}-or-null shape
+ * colorGridToComponents (shared.js) expects, then defers to it - rows 3..10
+ * (one pixel higher than cap-height placement), full 8 columns wide. A
+ * player's actual skin color has no "legacy vs hex" distinction (it's
+ * whatever RGB the skin file has), so `field` is always the same hex value
+ * as `hex` here. */
 function gridToComponents(grid) {
-  const columns = []; // columns[x] = [{y, hex}, ...] visible cells top-to-bottom
-  for (let x = 0; x < FACE_SIZE; x++) {
-    const col = [];
-    for (let y = 0; y < FACE_SIZE; y++) {
-      const [r, g, b, a] = grid[y][x];
-      if (a >= ALPHA_THRESHOLD) col.push({ y, hex: pixelHex(r, g, b) });
-    }
-    columns.push(col);
-  }
-
-  let maxVisibleX = -1;
-  for (let x = FACE_SIZE - 1; x >= 0; x--) {
-    if (columns[x].length > 0) { maxVisibleX = x; break; }
-  }
-
-  const components = [];
-  if (maxVisibleX === -1) return components; // fully transparent face - nothing to draw
-
-  for (let x = 0; x <= maxVisibleX; x++) {
-    const col = columns[x];
-    if (col.length === 0) {
-      components.push({ text: COL_SKIP });
-      continue;
-    }
-    col.forEach((cell, i) => {
-      const rowCodepoint = ROWS[3 + cell.y]; // rows 3..10 (one pixel higher than cap-height placement)
-      let text = rowCodepoint;
-      const isLastRowInColumn = i === col.length - 1;
-      if (!isLastRowInColumn) {
-        text += NB_INTRA;
-      } else if (x < maxVisibleX) {
-        text += NB_INTER;
-      }
-      // last visible row of the last visible column: no trailing retreat,
-      // same rule as a normal letter's last column (native +2 advance
-      // stands, giving the usual inter-character gap).
-      components.push({ text, color: cell.hex });
-    });
-  }
-  return components;
+  const hexGrid = grid.map(row => row.map(([r, g, b, a]) => {
+    if (a < ALPHA_THRESHOLD) return null;
+    const hex = pixelHex(r, g, b);
+    return { hex, field: hex };
+  }));
+  return colorGridToComponents(hexGrid, FACE_SIZE, FACE_SIZE, 3);
 }
 
 /* ---------------- Preview canvases ---------------- */

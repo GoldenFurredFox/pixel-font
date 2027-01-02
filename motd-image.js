@@ -2,8 +2,9 @@
  * Upload a 266x21 image, split it into the two overlapping MOTD text lines,
  * and produce a ready-to-paste `motd=` value in two color modes. Uses the
  * same ROWS/retreat-codepoint constants, maskToRows/buildCodepointString,
- * and COLOR_NAMES/COLOR_HEX/LEGACY_COLOR_CODE tables as the rest of the
- * site (shared.js, loaded before this file).
+ * COLOR_NAMES/COLOR_HEX/LEGACY_COLOR_CODE tables, and
+ * nearestLegacyColorName/trueColorCode/legacyColorCode helpers as the rest
+ * of the site (shared.js, loaded before this file).
  *
  * Row mapping (confirmed against a 266x21 reference image showing the exact
  * 3-row overlap band as a white stripe at source rows 9-11):
@@ -22,37 +23,8 @@ const ALPHA_THRESHOLD = 10;
 
 function $(id) { return document.getElementById(id); }
 
-/** Nearest of the 16 standard Minecraft colors to an arbitrary RGB triple,
- *  by simple squared Euclidean distance in RGB space. */
-function nearestLegacyColorName(r, g, b) {
-  let bestName = null;
-  let bestDist = Infinity;
-  for (const [name, hex] of Object.entries(COLOR_HEX)) {
-    const cr = parseInt(hex.slice(1, 3), 16);
-    const cg = parseInt(hex.slice(3, 5), 16);
-    const cb = parseInt(hex.slice(5, 7), 16);
-    const dist = (r - cr) ** 2 + (g - cg) ** 2 + (b - cb) ** 2;
-    if (dist < bestDist) {
-      bestDist = dist;
-      bestName = name;
-    }
-  }
-  return bestName;
-}
-
-/** Minecraft's 1.16+ extended hex-color legacy code: \u00a7x followed by six
- *  \u00a7<hexdigit> pairs, one per digit of the RRGGBB hex string. */
-function trueColorCode(r, g, b) {
-  const hex = ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
-  let out = "\u00a7x";
-  for (const digit of hex) out += "\u00a7" + digit;
-  return out;
-}
-
-function legacyColorCode(r, g, b) {
-  const name = nearestLegacyColorName(r, g, b);
-  return "\u00a7" + LEGACY_COLOR_CODE[name];
-}
+// nearestLegacyColorName/trueColorCode/legacyColorCode now live in shared.js
+// (moved there so draw.js's per-pixel colored output can reuse them too).
 
 /**
  * Builds one MOTD line's codepoint string with inline color codes.

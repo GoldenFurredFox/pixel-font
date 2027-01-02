@@ -1,12 +1,19 @@
 /* Pixel Font Drawing Tool
- * A one-bit hand-drawn shape, converted with the same column-bitmask
- * codepoint builder (shared.js's buildCodepointString) the main converter
- * uses for every typed character - the only difference is the shape comes
- * from a pencil/eraser grid instead of a shapes.json lookup.
+ * A hand-drawn shape, converted with the same per-pixel-color component
+ * builder (shared.js's colorGridToComponents/buildColorCodepointString) the
+ * skin-face tool uses - the only difference is the shape comes from a
+ * pencil/eraser grid instead of an uploaded skin image.
  *
  * Full 12x12 canvas: 12 columns wide, and all 12 rows of the glyph space
  * (indices 0-11) are drawable - no reserved margin rows, unlike the
  * skin-face tool's fixed rows 3-10. Local row y maps straight to ROWS[y].
+ *
+ * Each grid cell is either null (blank) or {hex, field}: `hex` is the exact
+ * "#rrggbb" to paint it on screen, and `field` is what its JSON "color"
+ * should hold - a legacy name when the pixel was drawn from the pre-1.16
+ * palette, or a hex string when drawn in full-hex mode. The two can be
+ * freely mixed across pixels (and strokes): each pixel remembers the mode
+ * active when it was drawn, not a single mode for the whole shape.
  */
 
 const GRID_COLS = 12;
@@ -14,21 +21,39 @@ const GRID_ROWS = 12;
 const EDIT_ZOOM = 28;
 const PREVIEW_ZOOM = 6;
 
-let grid = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(false));
+let grid = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
 let currentTool = "pencil";
 let isPainting = false;
 
+// Advanced: pencil color. paletteMode is "legacy" (pre-1.16, 16 fixed
+// colors) or "hex" (post-1.16, arbitrary color). pencilLegacyCode is one of
+// "0".."9"/"a".."f"; pencilHex is used only in hex mode.
+let paletteMode = "legacy";
+let pencilLegacyCode = "f";
+let pencilHex = "#ffffff";
+
 function $(id) { return document.getElementById(id); }
 
-/* ---------------- Grid -> codepoint string ---------------- */
+/** The {hex, field} the pencil currently paints with, per paletteMode. */
+function currentPencilCell() {
+  if (paletteMode === "legacy") {
+    const name = COLOR_NAMES[pencilLegacyCode];
+    return { hex: COLOR_HEX[name], field: name };
+  }
+  return { hex: pencilHex, field: pencilHex };
+}
 
-/** Builds the trimmed column-bitmask array: one entry per column from the
- * first column with any lit pixel through the last, inclusive. Both leading
- * and trailing all-blank columns are dropped entirely (rather than leading
- * ones being drawn as skips) so the shape's output is always flush, no
- * matter where on the edit grid it was drawn - only the shape itself, not
- * its position in the 12x12 canvas, is meaningful here. */
-function toCols() {
+/* ---------------- Grid -> visible column range ---------------- */
+
+/** The first and last columns (inclusive) with any lit pixel, or null if the
+ * grid is entirely blank. Both leading and trailing all-blank columns are
+ * dropped entirely (rather than leading ones being drawn as skips) so the
+ * shape's output is always flush, no matter where on the edit grid it was
+ * drawn - only the shape itself, not its position in the 12x12 canvas, is
+ * meaningful here. colorGridToComponents/buildColorCodepointString (shared.js)
+ * do this same trim internally for the actual output; this is only for
+ * sizing/drawing the preview canvas to match. */
+function visibleColumnRange() {
   let minVisibleX = -1, maxVisibleX = -1;
   for (let x = 0; x < GRID_COLS; x++) {
     for (let y = 0; y < GRID_ROWS; y++) {
@@ -36,22 +61,14 @@ function toCols() {
     }
     if (minVisibleX !== -1) break;
   }
-  if (minVisibleX === -1) return [];
+  if (minVisibleX === -1) return null;
   for (let x = GRID_COLS - 1; x >= 0; x--) {
     for (let y = 0; y < GRID_ROWS; y++) {
       if (grid[y][x]) { maxVisibleX = x; break; }
     }
     if (maxVisibleX !== -1) break;
   }
-  const cols = [];
-  for (let x = minVisibleX; x <= maxVisibleX; x++) {
-    let mask = 0;
-    for (let y = 0; y < GRID_ROWS; y++) {
-      if (grid[y][x]) mask |= 1 << y;
-    }
-    cols.push(mask);
-  }
-  return cols;
+  return { minVisibleX, maxVisibleX };
 }
 
 /* ---------------- Editing canvas ---------------- */
@@ -63,10 +80,13 @@ function drawEditor() {
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#fff";
   for (let y = 0; y < GRID_ROWS; y++) {
     for (let x = 0; x < GRID_COLS; x++) {
-      if (grid[y][x]) ctx.fillRect(x * EDIT_ZOOM, y * EDIT_ZOOM, EDIT_ZOOM, EDIT_ZOOM);
+      const cell = grid[y][x];
+      if (cell) {
+        ctx.fillStyle = cell.hex;
+        ctx.fillRect(x * EDIT_ZOOM, y * EDIT_ZOOM, EDIT_ZOOM, EDIT_ZOOM);
+      }
     }
   }
   ctx.strokeStyle = "#3c3f48";
@@ -101,9 +121,13 @@ function cellFromEvent(evt) {
 function paintAt(evt) {
   const cell = cellFromEvent(evt);
   if (!cell) return;
-  const value = currentTool === "pencil";
-  if (grid[cell.y][cell.x] !== value) {
-    grid[cell.y][cell.x] = value;
+  const existing = grid[cell.y][cell.x];
+  const next = currentTool === "pencil" ? currentPencilCell() : null;
+  const changed = next === null
+    ? existing !== null
+    : !existing || existing.hex !== next.hex || existing.field !== next.field;
+  if (changed) {
+    grid[cell.y][cell.x] = next;
     update();
   }
 }
@@ -125,26 +149,54 @@ function wireTools() {
     });
   });
   $("btn-clear").addEventListener("click", () => {
-    grid = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(false));
+    grid = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
     update();
+  });
+}
+
+/** Wires the Advanced panel: palette-mode switch, the 16 legacy swatches,
+ * and the hex color input. Purely sets pencil state for future strokes -
+ * never touches already-drawn pixels (see the module comment above). */
+function wireAdvanced() {
+  const modeSelect = $("opt-palette-mode");
+  const legacyRow = $("legacy-palette-row");
+  const hexRow = $("hex-palette-row");
+  modeSelect.addEventListener("change", () => {
+    paletteMode = modeSelect.value;
+    legacyRow.classList.toggle("hidden", paletteMode !== "legacy");
+    hexRow.classList.toggle("hidden", paletteMode !== "hex");
+  });
+  document.querySelectorAll(".color-swatch[data-code]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".color-swatch[data-code]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      pencilLegacyCode = btn.dataset.code;
+    });
+  });
+  $("opt-pencil-hex").addEventListener("input", () => {
+    pencilHex = $("opt-pencil-hex").value;
   });
 }
 
 /* ---------------- Preview (full 12-row context) ---------------- */
 
-function drawPreview(cols) {
+function drawPreview() {
   const canvas = $("canvas-preview");
-  const widthCols = Math.max(cols.length, 1);
+  const range = visibleColumnRange();
+  const widthCols = range ? (range.maxVisibleX - range.minVisibleX + 1) : 1;
   canvas.width = widthCols * PREVIEW_ZOOM;
   canvas.height = 14 * PREVIEW_ZOOM; // 12 rows + a little headroom, same as the main tool
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#fff";
-  for (let x = 0; x < cols.length; x++) {
-    const lit = maskToRows(cols[x]);
-    for (const y of lit) {
-      ctx.fillRect(x * PREVIEW_ZOOM, y * PREVIEW_ZOOM, PREVIEW_ZOOM, PREVIEW_ZOOM);
+  if (!range) return;
+  for (let x = range.minVisibleX; x <= range.maxVisibleX; x++) {
+    for (let y = 0; y < GRID_ROWS; y++) {
+      const cell = grid[y][x];
+      if (cell) {
+        ctx.fillStyle = cell.hex;
+        ctx.fillRect((x - range.minVisibleX) * PREVIEW_ZOOM, y * PREVIEW_ZOOM, PREVIEW_ZOOM, PREVIEW_ZOOM);
+      }
     }
   }
 }
@@ -153,18 +205,17 @@ function drawPreview(cols) {
 
 function update() {
   drawEditor();
-  const cols = toCols();
-  const codepointString = buildCodepointString(cols, false);
-  drawPreview(cols);
+  drawPreview();
 
-  const components = [{ text: codepointString }];
-  $("out-chat").value = genChat(components);
-  $("out-sign-new").value = genSign([components], "new");
-  $("out-sign-old").value = genSign([components], "old");
-  $("out-scoreboard").value = genScoreboard(components);
-  $("out-title").value = genTitle(components);
-  $("out-bossbar").value = genBossbar(components);
-  $("out-motd").value = codepointString; // no color/formatting state to track here
+  const components = colorGridToComponents(grid, GRID_ROWS, GRID_COLS, 0);
+  const safeComponents = components.length ? components : [{ text: "" }];
+  $("out-chat").value = genChat(safeComponents);
+  $("out-sign-new").value = genSign([safeComponents], "new");
+  $("out-sign-old").value = genSign([safeComponents], "old");
+  $("out-scoreboard").value = genScoreboard(safeComponents);
+  $("out-title").value = genTitle(safeComponents);
+  $("out-bossbar").value = genBossbar(safeComponents);
+  $("out-motd").value = buildColorCodepointString(grid, GRID_ROWS, GRID_COLS, 0);
 }
 
 function wireCopyButtons() {
@@ -199,6 +250,7 @@ function wireTabs() {
 (function init() {
   wireEditor();
   wireTools();
+  wireAdvanced();
   wireCopyButtons();
   wireTabs();
   wireNavTooltips();

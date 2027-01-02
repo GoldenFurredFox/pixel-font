@@ -29,6 +29,48 @@ const COLOR_HEX = {
   red: "#FF5555", light_purple: "#FF55FF", yellow: "#FFFF55", white: "#FFFFFF",
 };
 
+/** Nearest of the 16 standard Minecraft colors to an arbitrary RGB triple,
+ *  by simple squared Euclidean distance in RGB space. Used where a full-color
+ *  source (an uploaded image, say) has to be approximated down to the legacy
+ *  palette; not needed where a color was already picked directly from that
+ *  palette (an exact match already exists - see HEX_TO_LEGACY_NAME below). */
+function nearestLegacyColorName(r, g, b) {
+  let bestName = null;
+  let bestDist = Infinity;
+  for (const [name, hex] of Object.entries(COLOR_HEX)) {
+    const cr = parseInt(hex.slice(1, 3), 16);
+    const cg = parseInt(hex.slice(3, 5), 16);
+    const cb = parseInt(hex.slice(5, 7), 16);
+    const dist = (r - cr) ** 2 + (g - cg) ** 2 + (b - cb) ** 2;
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestName = name;
+    }
+  }
+  return bestName;
+}
+
+/** Exact hex -> legacy name lookup, for a color known to already be one of
+ *  the 16 (e.g. picked directly from the legacy palette) - no "nearest"
+ *  approximation or its rounding error involved. */
+const HEX_TO_LEGACY_NAME = Object.fromEntries(
+  Object.entries(COLOR_HEX).map(([name, hex]) => [hex.toLowerCase(), name])
+);
+
+/** Minecraft's 1.16+ extended hex-color legacy code: \u00a7x followed by six
+ *  \u00a7<hexdigit> pairs, one per digit of the RRGGBB hex string. */
+function trueColorCode(r, g, b) {
+  const hex = ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
+  let out = "\u00a7x";
+  for (const digit of hex) out += "\u00a7" + digit;
+  return out;
+}
+
+function legacyColorCode(r, g, b) {
+  const name = nearestLegacyColorName(r, g, b);
+  return "\u00a7" + LEGACY_COLOR_CODE[name];
+}
+
 /* ---------------- Column-shape helpers ---------------- */
 /* Shared by app.js (per-character shapes.json lookups) and draw.js
  * (user-drawn 8x8 shapes) - anything that reduces to "a bitmask of lit
@@ -56,6 +98,111 @@ function buildCodepointString(cols, bold) {
     } else if (x < maxx) {
       out += COL_SKIP;
     }
+  }
+  return out;
+}
+
+/* ---------------- Per-pixel-color grid helpers ---------------- */
+/* Shared by skin.js (a player's 8x8 face, rows 3-10) and draw.js (the full
+ * 12x12 drawing grid, rows 0-11): anything that reduces to "a grid of
+ * per-pixel colors (or blank)" can use these, not just a single flat color
+ * for the whole shape - each lit pixel gets its own component/color code,
+ * using the same overlapping row-stacking trick as everywhere else.
+ *
+ * grid[y][x] is either null/falsy (blank) or, for a lit pixel, an object
+ * {hex, field}: `hex` is a plain "#rrggbb" string (for rendering and for the
+ * raw-text §-code builder below); `field` is whatever value that pixel's
+ * JSON "color" property should hold - a legacy name ("white") if it was
+ * drawn from the legacy palette, or a hex string if drawn in full-hex mode.
+ * Keeping both per pixel (rather than one global mode) means a shape can
+ * freely mix legacy- and hex-drawn pixels and each still renders/exports
+ * correctly on its own terms. */
+
+function colorGridToComponents(grid, rows, cols, rowOffset) {
+  const columns = [];
+  for (let x = 0; x < cols; x++) {
+    const col = [];
+    for (let y = 0; y < rows; y++) {
+      const cell = grid[y][x];
+      if (cell) col.push({ y, ...cell });
+    }
+    columns.push(col);
+  }
+
+  let minVisibleX = -1, maxVisibleX = -1;
+  for (let x = 0; x < cols; x++) { if (columns[x].length) { minVisibleX = x; break; } }
+  if (minVisibleX === -1) return [];
+  for (let x = cols - 1; x >= 0; x--) { if (columns[x].length) { maxVisibleX = x; break; } }
+
+  const components = [];
+  for (let x = minVisibleX; x <= maxVisibleX; x++) {
+    const col = columns[x];
+    if (col.length === 0) {
+      components.push({ text: COL_SKIP });
+      continue;
+    }
+    col.forEach((cell, i) => {
+      const rowCodepoint = ROWS[rowOffset + cell.y];
+      let text = rowCodepoint;
+      const isLastRowInColumn = i === col.length - 1;
+      if (!isLastRowInColumn) {
+        text += NB_INTRA;
+      } else if (x < maxVisibleX) {
+        text += NB_INTER;
+      }
+      components.push({ text, color: cell.field });
+    });
+  }
+  return components;
+}
+
+/** Same trimmed-column walk as colorGridToComponents, but emits one flat
+ *  string with inline §-color codes instead of a components array - for
+ *  contexts (MOTD's server.properties value) that take raw legacy-formatted
+ *  text rather than JSON text components. A pixel's own `field` decides its
+ *  code: a legacy name uses the single-character §-code, a hex string uses
+ *  the 1.16+ \u00a7x true-color sequence - so, like colorGridToComponents, a
+ *  shape mixing legacy- and hex-drawn pixels still comes out correct. */
+function buildColorCodepointString(grid, rows, cols, rowOffset) {
+  const columns = [];
+  for (let x = 0; x < cols; x++) {
+    const col = [];
+    for (let y = 0; y < rows; y++) {
+      const cell = grid[y][x];
+      if (cell) col.push({ y, ...cell });
+    }
+    columns.push(col);
+  }
+
+  let minVisibleX = -1, maxVisibleX = -1;
+  for (let x = 0; x < cols; x++) { if (columns[x].length) { minVisibleX = x; break; } }
+  if (minVisibleX === -1) return "";
+  for (let x = cols - 1; x >= 0; x--) { if (columns[x].length) { maxVisibleX = x; break; } }
+
+  let out = "";
+  let lastColorKey = null;
+  for (let x = minVisibleX; x <= maxVisibleX; x++) {
+    const col = columns[x];
+    if (col.length === 0) {
+      if (x < maxVisibleX) out += COL_SKIP;
+      continue;
+    }
+    col.forEach((cell, i) => {
+      const colorKey = cell.field;
+      if (colorKey !== lastColorKey) {
+        if (String(cell.field).startsWith("#")) {
+          const hex = cell.hex.replace("#", "");
+          out += trueColorCode(parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16));
+        } else {
+          out += "\u00a7" + LEGACY_COLOR_CODE[cell.field];
+        }
+        lastColorKey = colorKey;
+      }
+      out += ROWS[rowOffset + cell.y];
+      const isLastRowInColumn = i === col.length - 1;
+      if (!isLastRowInColumn) out += NB_INTRA;
+      else if (x < maxVisibleX) out += NB_INTER;
+    });
   }
   return out;
 }
